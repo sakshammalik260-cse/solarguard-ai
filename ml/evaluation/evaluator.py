@@ -89,9 +89,7 @@ def select_best_plant_model(
     for short_name, model_id, metrics, res_sum in candidates:
         cand_mae = metrics["all_eligible"]["mae"]
         cand_day_rmse = metrics["irr_ge_0.01"]["rmse"]
-        beats_mae = (
-            cand_mae is not None and b_overall_mae is not None and cand_mae < b_overall_mae
-        )
+        beats_mae = cand_mae is not None and b_overall_mae is not None and cand_mae < b_overall_mae
         beats_day_rmse = (
             cand_day_rmse is not None and b_day_rmse is not None and cand_day_rmse < b_day_rmse
         )
@@ -168,8 +166,9 @@ def select_best_plant_model(
                 chosen_metrics = slr_metrics
                 chosen_res = slr_residual_summary
                 reason = (
-                    f"SLR ({slr_model_id}) achieved lower daytime RMSE / overall MAE than MLR "
-                    f"({slr_day:.4f} vs {mlr_day:.4f})."
+                    f"SLR ({slr_model_id}) achieved lower daytime RMSE than MLR "
+                    f"({slr_day:.4f} vs {mlr_day:.4f}); overall MAE was "
+                    f"{slr_mae:.4f} vs {mlr_mae:.4f}."
                 )
 
     inv_rmses = [
@@ -571,9 +570,7 @@ def run_phase3_evaluation(
     leaderboard_df = pd.DataFrame(leaderboard_rows).sort_values(
         ["plant_id", "policy", "daytime_ge_0.01_rmse"]
     )
-    leaderboard_df.to_csv(
-        reports_dir / "model_comparison.csv", index=False, lineterminator="\n"
-    )
+    leaderboard_df.to_csv(reports_dir / "model_comparison.csv", index=False, lineterminator="\n")
 
     val_pred_out = val_pred_df.sort_values(["PLANT_ID", "DATE_TIME", "INVERTER_ID"]).copy()
     val_pred_out["DATE_TIME"] = val_pred_out["DATE_TIME"].dt.strftime("%Y-%m-%d %H:%M:%S")

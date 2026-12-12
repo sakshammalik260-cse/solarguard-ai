@@ -146,6 +146,42 @@ def test_deterministic_selection_parsimony_boundary_and_no_qualifying() -> None:
     assert sel3["selected_model_id"] is None
 
 
+@pytest.mark.parametrize(
+    ("plant_id", "slr_id", "mlr_id", "slr_day", "mlr_day", "slr_mae", "mlr_mae"),
+    [
+        (4135001, "M1", "M2", 58.7637, 59.7321, 25.9861, 25.2755),
+        (4136001, "M3", "M4", 279.2767, 279.5593, 113.0317, 108.0606),
+    ],
+)
+def test_selection_rationale_distinguishes_daytime_rmse_from_overall_mae(
+    plant_id: int,
+    slr_id: str,
+    mlr_id: str,
+    slr_day: float,
+    mlr_day: float,
+    slr_mae: float,
+    mlr_mae: float,
+) -> None:
+    """Selected SLR has lower daytime RMSE despite its higher overall MAE."""
+    baseline = {"all_eligible": {"mae": 400.0}, "irr_ge_0.01": {"rmse": 500.0}}
+    slr = {"all_eligible": {"mae": slr_mae}, "irr_ge_0.01": {"rmse": slr_day}}
+    mlr = {"all_eligible": {"mae": mlr_mae}, "irr_ge_0.01": {"rmse": mlr_day}}
+    selection = select_best_plant_model(
+        plant_id,
+        baseline,
+        slr_id,
+        slr,
+        mlr_id,
+        mlr,
+        _mock_res_summary(),
+        _mock_res_summary(),
+    )
+    assert selection["selected_model_id"] == slr_id
+    assert "lower daytime RMSE" in selection["rationale"]
+    assert "lower daytime RMSE / overall MAE" not in selection["rationale"]
+    assert f"{slr_mae:.4f} vs {mlr_mae:.4f}" in selection["rationale"]
+
+
 def test_validation_loader_blocks_test_partition(tmp_path: Path) -> None:
     """Evaluation must reject test.csv paths cleanly."""
     with pytest.raises(ModelTrainingError, match="test.csv"):

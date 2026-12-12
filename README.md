@@ -6,7 +6,8 @@
 > - **Phase 1**: Completed — `v0.1.0`
 > - **Phase 2**: Completed — `v0.2.0`
 > - **Phase 3**: Completed — `v0.3.0` *(validation complete; `test.csv` reserved)*
-> - **Phase 4**: Next — Potential Underperformance Detection and Financial Analytics *(not yet implemented)*
+> - **Phase 4**: Completed — `v0.4.0` *(potential underperformance monitoring and financial scenarios)*
+> - **Phase 5**: Next — FastAPI Backend Development and Analytical Service Integration
 >
 > **Roadmap**: [docs/ROADMAP.md](docs/ROADMAP.md)  
 > **Repository**: https://github.com/sakshammalik260-cse/solarguard-ai
@@ -133,6 +134,9 @@ Run from repository root:
 .\.venv\Scripts\python.exe scripts\train_models.py
 .\.venv\Scripts\python.exe scripts\evaluate_models.py
 
+# Phase 4 validation monitoring, training-only calibration, and labeled scenarios
+.\.venv\Scripts\python.exe scripts\run_phase4_monitoring.py
+
 # Backend + preprocessing + ML lint & tests (fixture tests run even without raw Kaggle CSVs)
 # Note: pyproject.toml uses a fixed --basetemp=.pytest_cache/basetemp; pass a unique --basetemp if running concurrent sessions
 .\.venv\Scripts\ruff.exe check .
@@ -159,6 +163,20 @@ Set-Location ..
 
 ---
 
+## Phase 4 Monitoring Summary (Validation Only)
+
+The provisional policy uses minimum irradiation `0.05` in dataset-native units, a training-calibrated 5th-percentile reference-residual threshold, and three consecutive eligible observations for a persistent event. Plant 1 uses M1/R1; Plant 2 uses M3/R3. The five-day validation run has `10,010` eligible observations, `427` statistical deviations, `2,143` reference-gap indicators, and `493` zero-output indicators. These overlap: `2,143` unique observations carry at least one signal, `776` carry multiple signals, and `283` persistent records are signal-specific events rather than proven physical incidents.
+
+Trapezoidal integration covers `9,768` of `21,076` expected adjacent inverter intervals (`46.35%` expected-grid coverage; `100%` of pairs with two eligible endpoints). `1,103` unique covered intervals are associated with qualifying persistent events. The modeled total is `167,103.62` **native power-unit-hours**; it is neither measured recoverable energy nor a verified loss. The default financial report contains separate native-only results for both plants with **no kWh or money estimates**. Physical and monetary scenarios require explicit per-plant conversion assumptions and a tariff. See the Phase 4 documents for formulas, hypothetical examples, calibration limitations, and the Plant 2 historical zero-output masking result.
+
+Reproduce the default reports from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_phase4_monitoring.py
+```
+
+Two full runs produced identical hashes for 14 structured outputs and 15 figures. No verified equipment-fault labels exist, and the reserved test partition remains isolated. Phase 5 API and frontend features have not been implemented.
+
 ## Dataset Provenance & Documentation
 
 The project uses the Kaggle *Solar Power Generation Data* dataset placed unmodified under `data/raw/` (142,917 total raw rows; 136,472 matched modeling rows across 34 days).
@@ -168,3 +186,6 @@ The project uses the Kaggle *Solar Power Generation Data* dataset placed unmodif
 - [docs/PREPROCESSING.md](docs/PREPROCESSING.md): Timestamp normalization, merge audit, split strategy, and generated artifacts.
 - [docs/MODELING.md](docs/MODELING.md): OLS math, feature contracts, model registry, fitted equations, and multicollinearity diagnostics.
 - [docs/MODEL_EVALUATION.md](docs/MODEL_EVALUATION.md): Validation metrics, clipping policy, selection rationale, and residual analysis.
+- [docs/MONITORING.md](docs/MONITORING.md): Phase 4 eligibility, calibration, independent signals, events, and validation findings.
+- [docs/ENERGY_ANALYTICS.md](docs/ENERGY_ANALYTICS.md): Gap-safe trapezoidal integration and coverage accounting.
+- [docs/FINANCIAL_ANALYTICS.md](docs/FINANCIAL_ANALYTICS.md): Explicit unit assumptions and hypothetical tariff scenarios.

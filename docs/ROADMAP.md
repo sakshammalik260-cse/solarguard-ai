@@ -7,8 +7,8 @@
 | **Phase 1** | Project foundation, monorepo setup, environment, minimal API & UI connectivity, docs | **Completed — `v0.1.0`** |
 | **Phase 2** | Dataset validation, timestamp normalization, missing/duplicate audit, EDA, clean joins | **Completed — `v0.2.0`** |
 | **Phase 3** | Linear Regression Model Development (simple & multiple LR, baselines, evaluation) | **Completed — `v0.3.0`** |
-| **Phase 4** | Residual-based potential underperformance detection, energy/financial loss estimation | **Next — Potential Underperformance Detection and Financial Analytics** |
-| **Phase 5** | Full FastAPI endpoints, Pydantic contracts, ML inference service integration | Pending |
+| **Phase 4** | Residual-based potential underperformance detection, energy/financial scenarios | **Completed — `v0.4.0`** |
+| **Phase 5** | FastAPI Backend Development and Analytical Service Integration | **Next** |
 | **Phase 6** | Solar Intelligence Command Center UI, charts, what-if simulator, math explainer | Pending |
 | **Phase 7** | End-to-end frontend, backend, and ML integration | Pending |
 | **Phase 8** | Comprehensive testing, edge-case hardening, scientific validation | Pending |
@@ -57,3 +57,7 @@ Before beginning Phase 4 (Underperformance Detection & Loss Analytics):
 1. Phase 3 implementation reviewed, committed to `main`, tagged `v0.3.0`, and pushed to GitHub.
 2. Explicit approval obtained to begin Phase 4 planning (`Plan → Review → Implement → Test → Review → Commit → Tag → Push → Next Phase`).
 3. Use selected models (`M1_plant_1_slr_observed`, `M3_plant_2_slr_observed`) under `clip_zero` policy and Phase 2 interval continuity fields (`INTERVAL_MINUTES`, `MISSING_INTERVAL_COUNT`) without extrapolating across missing gaps.
+
+## Phase 4 Deliverables (Completed — `v0.4.0`)
+
+The implementation adds training-only chronological residual calibration, separate reference-gap and zero-output signals, validation-only monitoring, exact 15-minute event continuity, expected-slot availability, trapezoidal native deficit integration, and explicit plant-specific financial scenarios. The provisional policy is irradiation `0.05`, residual quantile `0.05`, and three consecutive observations, using M1/R1 and M3/R3. Default financial results are native-only; no physical energy or money is enabled without explicit assumptions. Validation produced 2,143 unique affected observations, 776 with multiple signals, and 283 overlapping signal-specific persistent events. Trapezoidal integration covered 9,768 of 21,076 expected inverter intervals and associated 1,103 unique intervals with persistent events. Two complete runs had identical hashes for 14 structured reports and 15 figures. See [MONITORING.md](MONITORING.md), [ENERGY_ANALYTICS.md](ENERGY_ANALYTICS.md), and [FINANCIAL_ANALYTICS.md](FINANCIAL_ANALYTICS.md) for methods, limitations, and reproduction. Phase 5 has not begun.
