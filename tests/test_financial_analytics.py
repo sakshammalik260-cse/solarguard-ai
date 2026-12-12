@@ -99,3 +99,23 @@ def test_compatible_explicit_scenarios_reconcile_to_plant_results() -> None:
     assert combined["hypothetical_financial_impact"] == pytest.approx(
         output[0]["hypothetical_financial_impact"] + output[1]["hypothetical_financial_impact"]
     )
+
+
+def test_finite_inputs_that_overflow_are_rejected() -> None:
+    with pytest.raises(ValueError, match="non-finite"):
+        calculate_financial_scenario(
+            1e308, FinancialScenario(mode="custom", conversion_kw_per_native_unit=1e308)
+        )
+    with pytest.raises(ValueError, match="non-finite"):
+        calculate_financial_scenario(
+            1e308, FinancialScenario(mode="kilowatt", tariff_per_kwh=1e308)
+        )
+
+
+def test_empty_and_single_plant_populations_do_not_combine() -> None:
+    assert build_plant_financial_scenarios({}) == []
+    result = build_plant_financial_scenarios(
+        {4135001: 100.0}, {4135001: FinancialScenario(mode="watt", tariff_per_kwh=8)}
+    )
+    assert len(result) == 1
+    assert result[0]["plant_id"] == 4135001

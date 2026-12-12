@@ -1,7 +1,9 @@
 """Environment-driven application configuration."""
 
 from functools import lru_cache
+from pathlib import Path
 
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,15 +12,24 @@ class Settings(BaseSettings):
 
     app_name: str = "SolarGuard AI"
     app_env: str = "development"
-    app_version: str = "0.1.0"
+    app_version: str = "0.5.0"
 
     backend_host: str = "127.0.0.1"
     backend_port: int = 8000
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    artifact_root: Path = Path(__file__).resolve().parents[3]
+    max_request_body_bytes: int = Field(default=1_048_576, ge=1024, le=10_485_760)
+
+    @field_validator("artifact_root")
+    @classmethod
+    def absolute_artifact_root(cls, value: Path) -> Path:
+        if not value.is_absolute():
+            raise ValueError("ARTIFACT_ROOT must be an absolute path")
+        return value
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=Path(__file__).resolve().parents[3] / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )

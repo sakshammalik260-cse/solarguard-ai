@@ -41,6 +41,14 @@ solar panel/
 - **Settings (`backend/app/core/config.py`)**: `pydantic-settings` reads configuration from environment variables and root `.env` (`APP_NAME`, `APP_ENV`, `APP_VERSION`, `BACKEND_HOST`, `BACKEND_PORT`, `CORS_ORIGINS`).
 - **Scope Guardrail**: No database, authentication layer, or paid external API is introduced during initial phases.
 
+### Phase 5 Analytical Service Boundary (`v0.5.0`)
+
+The `/api/v1` router now exposes 18 typed endpoints. HTTP handlers in `backend/app/api/v1/` delegate to `backend/app/services/analytics.py`; `backend/app/schemas/api.py` defines strict Pydantic request and response models; `backend/app/repositories/artifacts.py` owns trusted local file access, SHA-256 checks, version/schema reconciliation, the immutable snapshot ID, and bounded locked caches. Domain errors map to stable public envelopes in the app factory. Synchronous handlers keep Pandas and Scikit-learn work off the asynchronous event loop. The app lifespan establishes readiness after validating artifacts and loading M1/R1/M3/R3; health and OpenAPI remain available during degradation.
+
+Historical reads use only `train.csv` and `validation.csv`, with plant-clock naive timestamps and a hard reserved-test boundary. Monitoring reads use the reviewed Phase 4 validation snapshot; requests do not recalibrate thresholds. The energy route filters fully contained interval-ledger records and recomputes endpoint eligibility from observation evidence. Financial routes use server-side native deficits and require explicit per-plant conversions for physical results. See [API.md](API.md) and [API_CONTRACTS.md](API_CONTRACTS.md) for startup, artifacts, and HTTP contracts.
+
+Provenance separates the source partition of historical or validation analytics from the training partition of regression models. Interactive predictions and simulations identify their client-supplied inputs; model metadata identifies training and validation evaluation separately. History windows cannot span both partitions in one response.
+
 ---
 
 ## 3. Frontend Architecture (React + TypeScript + Vite)

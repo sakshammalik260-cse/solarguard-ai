@@ -7,7 +7,8 @@
 > - **Phase 2**: Completed — `v0.2.0`
 > - **Phase 3**: Completed — `v0.3.0` *(validation complete; `test.csv` reserved)*
 > - **Phase 4**: Completed — `v0.4.0` *(potential underperformance monitoring and financial scenarios)*
-> - **Phase 5**: Next — FastAPI Backend Development and Analytical Service Integration
+> - **Phase 5**: Completed — `v0.5.0`
+> - **Phase 6**: Next — Solar Intelligence Command Center Frontend
 >
 > **Roadmap**: [docs/ROADMAP.md](docs/ROADMAP.md)  
 > **Repository**: https://github.com/sakshammalik260-cse/solarguard-ai
@@ -16,14 +17,14 @@
 
 ## Problem Statement
 
-Solar photovoltaic power generation depends on environmental conditions including solar irradiation, ambient temperature, and module temperature. Plant operators can experience reduced AC power output due to environmental variation, dust accumulation, shading, or equipment degradation. SolarGuard AI predicts expected power output from environmental measurements, compares it with observed inverter generation, flags **potential underperformance** via residual analysis, and estimates associated energy and financial losses.
+Solar photovoltaic power generation depends on environmental conditions including solar irradiation, ambient temperature, and module temperature. Plant operators can experience reduced AC power output due to environmental variation, dust accumulation, shading, or equipment degradation. SolarGuard AI predicts expected power output from environmental measurements, compares it with observed inverter generation, flags **potential underperformance** via residual analysis, and reports modeled native deficits and explicit hypothetical financial scenarios.
 
 ---
 
 ## Technology Stack
 
 - **Frontend**: React, TypeScript (strict), Vite, Tailwind CSS, Recharts, Lucide React, Framer Motion, ESLint
-- **Backend**: Python 3.14, FastAPI, Uvicorn, Pydantic v2, Pydantic Settings
+- **Backend**: Python 3.14, FastAPI, Uvicorn, Pydantic v2, Pydantic Settings; 18 typed `/api/v1` routes
 - **Machine Learning (Phases 2–4)**: Pandas, NumPy, Scikit-learn, Joblib, Matplotlib, Seaborn
 - **Testing & Linting**: Pytest, Ruff, ESLint
 
@@ -39,7 +40,8 @@ solar panel/
 │   │   ├── api/v1/         # Versioned HTTP endpoints (/api/v1/health)
 │   │   ├── core/           # Environment settings
 │   │   ├── schemas/        # Pydantic v2 response contracts
-│   │   ├── services/       # Domain services (Phases 4-5)
+│   │   ├── services/       # Phase 5 read-only analytical orchestration
+│   │   ├── repositories/   # Validated local artifact snapshot and caches
 │   │   └── main.py         # FastAPI app entrypoint & CORS config
 │   ├── tests/              # Backend smoke & unit tests
 │   ├── requirements.txt    # Direct Python dependencies
@@ -90,7 +92,7 @@ From the repository root:
 
 ```powershell
 Set-Location frontend
-npm install
+npm.cmd install
 Copy-Item .env.example .env
 Set-Location ..
 ```
@@ -104,14 +106,14 @@ Set-Location ..
 Start the **FastAPI backend** in Terminal 1 (from repository root):
 
 ```powershell
-.\.venv\Scripts\uvicorn.exe app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
 ```
 
 Start the **Vite frontend** in Terminal 2 (from repository root):
 
 ```powershell
 Set-Location frontend
-npm run dev
+npm.cmd run dev
 ```
 
 Open `http://127.0.0.1:5173` in your browser.
@@ -138,15 +140,15 @@ Run from repository root:
 .\.venv\Scripts\python.exe scripts\run_phase4_monitoring.py
 
 # Backend + preprocessing + ML lint & tests (fixture tests run even without raw Kaggle CSVs)
-# Note: pyproject.toml uses a fixed --basetemp=.pytest_cache/basetemp; pass a unique --basetemp if running concurrent sessions
+# Pytest uses isolated temporary directories; the optional cache provider is disabled.
 .\.venv\Scripts\ruff.exe check .
 .\.venv\Scripts\pytest.exe
 
 # Frontend lint, TypeScript strict check & production build
 Set-Location frontend
-npm run lint
-npm run typecheck
-npm run build
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run build
 Set-Location ..
 ```
 
@@ -175,7 +177,13 @@ Reproduce the default reports from the repository root:
 .\.venv\Scripts\python.exe scripts\run_phase4_monitoring.py
 ```
 
-Two full runs produced identical hashes for 14 structured outputs and 15 figures. No verified equipment-fault labels exist, and the reserved test partition remains isolated. Phase 5 API and frontend features have not been implemented.
+Two full runs produced identical hashes for 14 structured outputs and 15 figures. No verified equipment-fault labels exist, and the reserved test partition remains isolated.
+
+## Phase 5 Backend (`v0.5.0`)
+
+The existing FastAPI app now has 18 typed endpoints for readiness, plant and model metadata, predictions, train/validation history, monitoring, interval energy, explicit financial scenarios, simulation, and dataset context. The default financial response remains native-only. Startup verifies the local Phase 2–4 artifact snapshot and loads selected models. If artifacts are missing, health and API docs stay available while readiness and analytics return `503`. API clients cannot access the reserved test partition, specify artifact paths, or trigger training or calibration.
+
+The backend version is `0.5.0`. Historical provenance distinguishes train from validation; interactive requests identify their own inputs and the training partition of the model. See [docs/API.md](docs/API.md) for setup and the endpoint inventory and [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md) for schemas, examples, limits, and scientific interpretation. The existing frontend health connectivity page is unchanged. Phase 6 frontend features have not been implemented.
 
 ## Dataset Provenance & Documentation
 
@@ -189,3 +197,5 @@ The project uses the Kaggle *Solar Power Generation Data* dataset placed unmodif
 - [docs/MONITORING.md](docs/MONITORING.md): Phase 4 eligibility, calibration, independent signals, events, and validation findings.
 - [docs/ENERGY_ANALYTICS.md](docs/ENERGY_ANALYTICS.md): Gap-safe trapezoidal integration and coverage accounting.
 - [docs/FINANCIAL_ANALYTICS.md](docs/FINANCIAL_ANALYTICS.md): Explicit unit assumptions and hypothetical tariff scenarios.
+- [docs/API.md](docs/API.md): Phase 5 backend setup, artifacts, endpoints, and verification.
+- [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md): HTTP contracts, examples, error codes, and limitations.

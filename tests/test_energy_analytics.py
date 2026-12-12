@@ -57,3 +57,53 @@ def test_integral_requires_both_endpoints_inside_window() -> None:
         frame, pd.Timestamp("2020-06-08 08:00"), pd.Timestamp("2020-06-08 08:30")
     )
     assert summary["total_native_power_unit_hours"] == pytest.approx(125)
+
+
+def test_empty_observations_still_count_roster_intervals() -> None:
+    start, end = pd.Timestamp("2020-06-08 08:00"), pd.Timestamp("2020-06-08 08:45")
+    ledger, summary = integrate_deficits(pd.DataFrame(), start, end, roster={4135001: ["A", "B"]})
+    assert len(ledger) == 4
+    assert summary["possible_inverter_intervals"] == 4
+    assert summary["covered_inverter_intervals"] == 0
+    assert summary["total_native_power_unit_hours"] is None
+    assert set(ledger["coverage_status"]) == {"excluded_missing_endpoint"}
+
+
+def test_completely_absent_inverter_and_single_timestamp_window() -> None:
+    start = pd.Timestamp("2020-06-08 08:00")
+    frame = pd.DataFrame([_endpoint("2020-06-08 08:00", 1), _endpoint("2020-06-08 08:15", 1)])
+    ledger, summary = integrate_deficits(
+        frame, start, pd.Timestamp("2020-06-08 08:30"), roster={4135001: ["A", "B"]}
+    )
+    assert summary["possible_inverter_intervals"] == 2
+    assert summary["covered_inverter_intervals"] == 1
+    assert ledger.loc[ledger["INVERTER_ID"] == "B", "coverage_status"].iloc[0] == (
+        "excluded_missing_endpoint"
+    )
+    single, result = integrate_deficits(
+        pd.DataFrame(), start, pd.Timestamp("2020-06-08 08:15"), roster={4135001: ["A"]}
+    )
+    assert single.empty
+    assert list(single.columns)
+    assert result["possible_inverter_intervals"] == 0
+    assert result["total_native_power_unit_hours"] is None
+
+
+def test_absent_plant_and_differently_missing_inverters() -> None:
+    frame = pd.DataFrame(
+        [
+            _endpoint("2020-06-08 08:00", 1),
+            _endpoint("2020-06-08 08:15", 1),
+            _endpoint("2020-06-08 08:30", 1),
+            {**_endpoint("2020-06-08 08:00", 1), "INVERTER_ID": "B"},
+        ]
+    )
+    _, summary = integrate_deficits(
+        frame,
+        pd.Timestamp("2020-06-08 08:00"),
+        pd.Timestamp("2020-06-08 08:45"),
+        roster={4135001: ["A", "B"], 4136001: ["C"]},
+    )
+    assert summary["possible_inverter_intervals"] == 6
+    assert summary["covered_inverter_intervals"] == 2
+    assert summary["excluded_inverter_intervals"] == 4

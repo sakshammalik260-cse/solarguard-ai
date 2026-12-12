@@ -21,11 +21,16 @@ class FinancialScenario:
         if self.currency not in SUPPORTED_CURRENCIES:
             raise ValueError("Unsupported currency code")
         if self.tariff_per_kwh is not None and (
-            not math.isfinite(self.tariff_per_kwh) or self.tariff_per_kwh < 0
+            isinstance(self.tariff_per_kwh, bool)
+            or not isinstance(self.tariff_per_kwh, (int, float))
+            or not math.isfinite(self.tariff_per_kwh)
+            or self.tariff_per_kwh < 0
         ):
             raise ValueError("Tariff must be finite and nonnegative")
         if self.mode == "custom" and (
             self.conversion_kw_per_native_unit is None
+            or isinstance(self.conversion_kw_per_native_unit, bool)
+            or not isinstance(self.conversion_kw_per_native_unit, (int, float))
             or not math.isfinite(self.conversion_kw_per_native_unit)
             or self.conversion_kw_per_native_unit <= 0
         ):
@@ -45,7 +50,10 @@ def calculate_financial_scenario(
 ) -> dict:
     """Return null physical and monetary results unless coverage and assumptions exist."""
     if native_power_unit_hours is not None and (
-        not math.isfinite(native_power_unit_hours) or native_power_unit_hours < 0
+        isinstance(native_power_unit_hours, bool)
+        or not isinstance(native_power_unit_hours, (int, float))
+        or not math.isfinite(native_power_unit_hours)
+        or native_power_unit_hours < 0
     ):
         raise ValueError("Native integrated deficit must be finite and nonnegative")
     factor = scenario.factor
@@ -57,6 +65,10 @@ def calculate_financial_scenario(
         if kwh is not None and scenario.tariff_per_kwh is not None
         else None
     )
+    if (kwh is not None and not math.isfinite(kwh)) or (
+        impact is not None and not math.isfinite(impact)
+    ):
+        raise ValueError("Financial scenario arithmetic produced a non-finite result")
     return {
         **asdict(scenario),
         "effective_conversion_kw_per_native_unit": factor,
@@ -82,6 +94,8 @@ def build_plant_financial_scenarios(
 ) -> list[dict]:
     """Keep physical results plant-specific unless both assumptions are compatible."""
     assumptions = scenarios or {}
+    if not native_by_plant:
+        return []
     if set(assumptions) - set(native_by_plant):
         raise ValueError("Financial scenario contains an unsupported plant")
     if illustrative_tariffs and (
@@ -104,8 +118,10 @@ def build_plant_financial_scenarios(
                     }
                 )
     physical = [assumptions.get(pid, FinancialScenario()) for pid in native_by_plant]
-    if all(item.factor is not None for item in physical) and all(
-        native is not None for native in native_by_plant.values()
+    if (
+        set(native_by_plant) == {4135001, 4136001}
+        and all(item.factor is not None for item in physical)
+        and all(native is not None for native in native_by_plant.values())
     ):
         same_currency = len({item.currency for item in physical}) == 1
         same_tariff = len({item.tariff_per_kwh for item in physical}) == 1
@@ -114,7 +130,12 @@ def build_plant_financial_scenarios(
                 native * assumption.factor
                 for native, assumption in zip(native_by_plant.values(), physical, strict=True)
             )
+            if not math.isfinite(combined_kwh):
+                raise ValueError("Combined financial energy is non-finite")
             tariff = physical[0].tariff_per_kwh
+            combined_impact = combined_kwh * tariff if tariff is not None else None
+            if combined_impact is not None and not math.isfinite(combined_impact):
+                raise ValueError("Combined financial impact is non-finite")
             results.append(
                 {
                     "plant_id": "combined_explicit_assumptions",
@@ -122,9 +143,7 @@ def build_plant_financial_scenarios(
                     "currency": physical[0].currency,
                     "tariff_per_kwh": tariff,
                     "estimated_kwh": combined_kwh,
-                    "hypothetical_financial_impact": combined_kwh * tariff
-                    if tariff is not None
-                    else None,
+                    "hypothetical_financial_impact": combined_impact,
                     "plant_conversion_factors": {
                         str(pid): assumption.factor
                         for pid, assumption in zip(native_by_plant, physical, strict=True)

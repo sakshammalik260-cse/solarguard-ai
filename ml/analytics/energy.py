@@ -1,5 +1,6 @@
 """Exactly-once trapezoidal integration over supported adjacent observations."""
 
+import math
 from typing import Any
 
 import pandas as pd
@@ -10,16 +11,53 @@ def integrate_deficits(
     window_start: pd.Timestamp,
     window_end_exclusive: pd.Timestamp,
     interval_minutes: int = 15,
+    roster: dict[int, list[str]] | None = None,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Build one interval ledger row per inverter and expected adjacent slot pair."""
     start = pd.Timestamp(window_start)
     end = pd.Timestamp(window_end_exclusive)
-    if end <= start or interval_minutes <= 0:
+    if (
+        end <= start
+        or type(interval_minutes) is not int
+        or interval_minutes != 15
+        or start != start.floor("15min")
+        or end != end.floor("15min")
+    ):
         raise ValueError("Invalid analysis window or interval duration")
     grid = pd.date_range(start, end, freq=f"{interval_minutes}min", inclusive="left")
+    if observations.empty and not {"PLANT_ID", "INVERTER_ID", "DATE_TIME"} <= set(
+        observations.columns
+    ):
+        observations = pd.DataFrame(columns=["PLANT_ID", "INVERTER_ID", "DATE_TIME"])
     records: list[dict[str, Any]] = []
     eligible_endpoint_pairs = 0
-    for (plant_id, inverter_id), group in observations.groupby(["PLANT_ID", "INVERTER_ID"]):
+    columns = [
+        "PLANT_ID",
+        "INVERTER_ID",
+        "start_timestamp",
+        "end_timestamp",
+        "duration_minutes",
+        "coverage_status",
+        "native_deficit_power_unit_hours",
+        "statistical_flagged_native_hours",
+        "persistent_event_native_hours",
+        "statistical_flagged_interval",
+        "persistent_event_interval",
+    ]
+    groups = {key: group for key, group in observations.groupby(["PLANT_ID", "INVERTER_ID"])}
+    keys = (
+        [(pid, inverter) for pid, inverters in roster.items() for inverter in inverters]
+        if roster is not None
+        else list(groups)
+    )
+    if len(keys) != len(set(keys)):
+        raise ValueError("Inverter roster contains duplicate identifiers")
+    if roster is not None and set(groups) - set(keys):
+        raise ValueError("Observation contains an inverter outside the known roster")
+    for plant_id, inverter_id in keys:
+        group = groups.get((plant_id, inverter_id))
+        if group is None:
+            group = pd.DataFrame(columns=observations.columns)
         indexed = group.set_index("DATE_TIME")
         if not indexed.index.is_unique:
             raise ValueError("Duplicate inverter timestamps would double count energy")
@@ -59,6 +97,8 @@ def integrate_deficits(
                         * interval_minutes
                         / 60.0
                     )
+                    if not math.isfinite(energy) or energy < 0:
+                        raise ValueError("Integrated deficit must be finite and nonnegative")
                     stat_flag = bool(
                         left["statistical_deviation"] and right["statistical_deviation"]
                     )
@@ -82,7 +122,7 @@ def integrate_deficits(
                         }
                     )
             records.append(row)
-    ledger = pd.DataFrame(records)
+    ledger = pd.DataFrame.from_records(records, columns=columns)
     covered = ledger.loc[ledger["coverage_status"] == "covered"]
     possible = len(ledger)
     covered_count = len(covered)

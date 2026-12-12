@@ -52,14 +52,42 @@ class MonitoringPolicy:
     policy_version: str = "0.4.0-provisional"
 
     def __post_init__(self) -> None:
+        for name in ("denominator_scale_fraction", "absolute_deficit_scale_fraction"):
+            value = getattr(self, name)
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or (not math.isfinite(value) or not 0 < value <= 1)
+            ):
+                raise ValueError(f"{name} must be a finite fraction in (0, 1]")
+        for name in ("min_bin_observations", "min_bin_timestamps", "min_bin_days"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                raise ValueError(f"{name} must be a positive integer")
+        if (
+            not isinstance(self.nominal_interval_minutes, int)
+            or isinstance(self.nominal_interval_minutes, bool)
+            or self.nominal_interval_minutes != 15
+        ):
+            raise ValueError("nominal_interval_minutes must be 15")
+        if not isinstance(self.persistence_observations, int) or isinstance(
+            self.persistence_observations, bool
+        ):
+            raise ValueError("persistence_observations must be an integer")
         if self.irradiation_cutoff not in (0.01, 0.05, 0.10, 0.20):
             raise ValueError("irradiation_cutoff must be an approved candidate")
         if self.lower_tail_quantile not in (0.025, 0.05, 0.10):
             raise ValueError("lower_tail_quantile must be an approved candidate")
         if self.persistence_observations not in (2, 3, 4):
             raise ValueError("persistence_observations must be 2, 3, or 4")
-        if not math.isfinite(self.relative_gap_floor_pct) or self.relative_gap_floor_pct < 0:
+        if (
+            isinstance(self.relative_gap_floor_pct, bool)
+            or not isinstance(self.relative_gap_floor_pct, (int, float))
+            or (not math.isfinite(self.relative_gap_floor_pct) or self.relative_gap_floor_pct < 0)
+        ):
             raise ValueError("relative gap floor must be finite and nonnegative")
+        if self.policy_version != "0.4.0-provisional":
+            raise ValueError("unsupported monitoring policy version")
 
     def as_dict(self) -> dict:
         return asdict(self)

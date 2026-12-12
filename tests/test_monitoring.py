@@ -151,3 +151,25 @@ def test_fold_scores_exclude_out_of_range_scoring_rows() -> None:
     assert all(item["fit_end_exclusive"] == item["score_start"] for item in folds)
     assert all(item["excluded_outside_reference_range"] >= 0 for item in folds)
     assert not scores.loc[scores["DATE_TIME"] == pd.Timestamp("2020-05-29"), "SUPPORTED"].any()
+
+
+@pytest.mark.parametrize(
+    "parameter,value",
+    [
+        ("denominator_scale_fraction", 0),
+        ("denominator_scale_fraction", float("inf")),
+        ("absolute_deficit_scale_fraction", -1),
+        ("absolute_deficit_scale_fraction", 2),
+        ("min_bin_observations", 0),
+        ("min_bin_timestamps", True),
+        ("min_bin_days", 0),
+        ("nominal_interval_minutes", 30),
+        ("nominal_interval_minutes", True),
+        ("persistence_observations", True),
+        ("relative_gap_floor_pct", True),
+        ("policy_version", "unapproved"),
+    ],
+)
+def test_invalid_monitoring_policy_rejected(parameter: str, value: object) -> None:
+    with pytest.raises(ValueError):
+        MonitoringPolicy(**{parameter: value})

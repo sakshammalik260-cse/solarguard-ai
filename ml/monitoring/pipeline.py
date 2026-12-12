@@ -158,7 +158,7 @@ def run_phase4_monitoring(
     availability_grid["monitoring_status"] = availability_grid["monitoring_status"].fillna(
         "missing_data"
     )
-    ledger, energy = integrate_deficits(observations, start, end)
+    ledger, energy = integrate_deficits(observations, start, end, roster=roster)
     inverter_summary, plant_summary = aggregate_results(
         observations, events, ledger, roster, availability
     )
