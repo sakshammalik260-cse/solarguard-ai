@@ -8,7 +8,7 @@
 > - **Phase 3**: Completed — `v0.3.0` *(validation complete; `test.csv` reserved)*
 > - **Phase 4**: Completed — `v0.4.0` *(potential underperformance monitoring and financial scenarios)*
 > - **Phase 5**: Completed — `v0.5.0`
-> - **Phase 6**: Next — Solar Intelligence Command Center Frontend
+> - **Phase 6**: Implementation in review — `v0.6.0` proposed, not published
 >
 > **Roadmap**: [docs/ROADMAP.md](docs/ROADMAP.md)  
 > **Repository**: https://github.com/sakshammalik260-cse/solarguard-ai
@@ -148,6 +148,8 @@ Run from repository root:
 Set-Location frontend
 npm.cmd run lint
 npm.cmd run typecheck
+npm.cmd run test
+npm.cmd run contract
 npm.cmd run build
 Set-Location ..
 ```
@@ -183,7 +185,11 @@ Two full runs produced identical hashes for 14 structured outputs and 15 figures
 
 The existing FastAPI app now has 18 typed endpoints for readiness, plant and model metadata, predictions, train/validation history, monitoring, interval energy, explicit financial scenarios, simulation, and dataset context. The default financial response remains native-only. Startup verifies the local Phase 2–4 artifact snapshot and loads selected models. If artifacts are missing, health and API docs stay available while readiness and analytics return `503`. API clients cannot access the reserved test partition, specify artifact paths, or trigger training or calibration.
 
-The backend version is `0.5.0`. Historical provenance distinguishes train from validation; interactive requests identify their own inputs and the training partition of the model. See [docs/API.md](docs/API.md) for setup and the endpoint inventory and [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md) for schemas, examples, limits, and scientific interpretation. The existing frontend health connectivity page is unchanged. Phase 6 frontend features have not been implemented.
+The backend version is `0.5.0`. Historical provenance distinguishes train from validation; interactive requests identify their own inputs and the training partition of the model. See [docs/API.md](docs/API.md) for setup and the endpoint inventory and [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md) for schemas, examples, limits, and scientific interpretation.
+
+## Phase 6 Frontend (implementation awaiting review)
+
+The React application now contains nine responsive routes: Command Center, Plant Explorer, Inverter Explorer, Performance Monitor, Prediction Lab, What-If Simulator, Financial Analytics, Mathematics Lab and Dataset Explorer. Historical views use actual Phase 5 API responses, including snapshot provenance. The OLS playground uses clearly labeled illustrative points. Regression curves use backend batch inference and are labeled model-generated. Financial output defaults to native-only and requires explicit plant-specific conversions and tariffs for hypothetical physical and monetary estimates. See [docs/FRONTEND.md](docs/FRONTEND.md), [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), and [docs/FRONTEND_API_INTEGRATION.md](docs/FRONTEND_API_INTEGRATION.md). This implementation has not been committed, tagged or published.
 
 ## Dataset Provenance & Documentation
 
@@ -199,3 +205,6 @@ The project uses the Kaggle *Solar Power Generation Data* dataset placed unmodif
 - [docs/FINANCIAL_ANALYTICS.md](docs/FINANCIAL_ANALYTICS.md): Explicit unit assumptions and hypothetical tariff scenarios.
 - [docs/API.md](docs/API.md): Phase 5 backend setup, artifacts, endpoints, and verification.
 - [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md): HTTP contracts, examples, error codes, and limitations.
+- [docs/FRONTEND.md](docs/FRONTEND.md): Phase 6 navigation, architecture, commands, and known limits.
+- [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md): Industrial visual tokens, components, charts, and accessibility.
+- [docs/FRONTEND_API_INTEGRATION.md](docs/FRONTEND_API_INTEGRATION.md): Frontend request contracts and provenance handling.

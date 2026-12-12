@@ -1,265 +1,69 @@
-import { useCallback, useEffect, useState } from 'react';
-import { MotionConfig, motion } from 'framer-motion';
-import {
-  Activity,
-  AlertTriangle,
-  CheckCircle2,
-  Database,
-  RefreshCw,
-  Server,
-  Sun,
-} from 'lucide-react';
-import { fetchBackendHealth } from './services/health';
-import type { HealthResponse } from './types/health';
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { MotionConfig, motion } from 'framer-motion'
+import { Activity, BarChart3, Calculator, ChevronLeft, ChevronRight, Database, FlaskConical, Gauge, Leaf, Menu, PanelLeftClose, PanelLeftOpen, PanelsTopLeft, Search, Sun, Wallet, X } from 'lucide-react'
+import { get } from './services/apiClient'
+import { useResource } from './hooks/useResource'
+import type { Health, Readiness } from './types/api'
+import { ErrorState, Loading } from './components/ui'
 
-type ConnectionState =
-  | { status: 'loading' }
-  | { status: 'connected'; data: HealthResponse }
-  | { status: 'error'; message: string };
+const Command = lazy(() => import('./pages/Command'))
+const Plants = lazy(() => import('./pages/Plants'))
+const Inverters = lazy(() => import('./pages/Inverters'))
+const Monitoring = lazy(() => import('./pages/Monitoring'))
+const Prediction = lazy(() => import('./pages/Prediction'))
+const Simulator = lazy(() => import('./pages/Simulator'))
+const Financial = lazy(() => import('./pages/Financial'))
+const Mathematics = lazy(() => import('./pages/Mathematics'))
+const Dataset = lazy(() => import('./pages/Dataset'))
 
-function formatUtcTimestamp(isoString: string): string {
-  const parsed = new Date(isoString);
-  if (Number.isNaN(parsed.getTime())) {
-    return isoString;
-  }
-  return `${parsed.toISOString().replace('T', ' ').slice(0, 19)} UTC`;
+const groups = [
+  { label: 'OVERVIEW', links: [{ href: '/', text: 'Command Center', icon: PanelsTopLeft }, { href: '/plants', text: 'Plant Explorer', icon: Leaf }, { href: '/inverters', text: 'Inverter Explorer', icon: Search }] },
+  { label: 'INTELLIGENCE', links: [{ href: '/monitoring', text: 'Performance Monitor', icon: Activity }, { href: '/prediction', text: 'Prediction Lab', icon: Gauge }, { href: '/simulator', text: 'What-If Simulator', icon: FlaskConical }, { href: '/financial', text: 'Financial Analytics', icon: Wallet }] },
+  { label: 'RESEARCH', links: [{ href: '/mathematics', text: 'Mathematics Lab', icon: Calculator }, { href: '/dataset', text: 'Dataset Explorer', icon: Database }] },
+]
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function navigate(href: string) { window.history.pushState({}, '', href); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0,0) }
+export function Link({ href, children, className = '' }: { href: string; children: React.ReactNode; className?: string }) {
+  return <a href={href} className={className} onClick={event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) { event.preventDefault(); navigate(href) } }}>{children}</a>
 }
+function usePath() { const [path, setPath] = useState(window.location.pathname); useEffect(() => { const sync = () => setPath(window.location.pathname); window.addEventListener('popstate', sync); return () => window.removeEventListener('popstate', sync) }, []); return path }
+
+function Sidebar({ path, collapsed, onClose }: { path: string; collapsed: boolean; onClose: () => void }) {
+  return <><Link href="/" className="brand" ><span className="brand-icon"><Sun size={23}/></span><span className="brand-text"><strong>SolarGuard <em>AI</em></strong><small>INTELLIGENCE PLATFORM</small></span></Link><div className="sidebar-divider"/>{groups.map(group => <nav key={group.label} aria-label={group.label} className="nav-group"><p>{group.label}</p>{group.links.map(({href,text,icon:Icon}) => <Link key={href} href={href} className={`nav-link ${path === href ? 'active' : ''}`}><Icon size={18} strokeWidth={1.8}/><span>{text}</span></Link>)}</nav>)}<div className="sidebar-bottom"><div className="sidebar-bottom-icon"><BarChart3 size={17}/></div><span>Historical analysis<br/><small>May–June 2020 dataset</small></span></div><button className="mobile-close icon-button" aria-label="Close navigation" onClick={onClose}><X size={20}/></button>{collapsed && <span className="sr-only">Navigation collapsed</span>}</>
+}
+
+function Status({ title, ok, detail, onClick }: { title: string; ok: boolean | null; detail: string; onClick: () => void }) { return <button type="button" className={`top-status ${ok === true ? 'good' : ok === false ? 'bad' : ''}`} title={`${detail} ? click to refresh`} aria-label={`Refresh ${title} status`} onClick={onClick}><i/>{title}<small>{detail}</small></button> }
 
 export function App() {
-  const [connection, setConnection] = useState<ConnectionState>({ status: 'loading' });
-
-  const handleRefresh = useCallback(async () => {
-    setConnection({ status: 'loading' });
-    try {
-      const data = await fetchBackendHealth();
-      setConnection({ status: 'connected', data });
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Unable to reach the FastAPI backend service.';
-      setConnection({ status: 'error', message });
-    }
-  }, []);
-
+  const path = usePath()
+  const [collapsed, setCollapsed] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  const health = useResource('health', signal => get<Health>('/health', signal))
+  const readiness = useResource('readiness', signal => get<Readiness>('/readiness', signal))
+  // Navigation closes the mobile drawer after browser back/forward and link clicks.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setDrawer(false), [path])
   useEffect(() => {
-    const controller = new AbortController();
-    fetchBackendHealth(controller.signal)
-      .then((data) => {
-        setConnection({ status: 'connected', data });
-      })
-      .catch((err: unknown) => {
-        if (err instanceof DOMException && err.name === 'AbortError') {
-          return;
-        }
-        const message =
-          err instanceof Error ? err.message : 'Unable to reach the FastAPI backend service.';
-        setConnection({ status: 'error', message });
-      });
-    return () => controller.abort();
-  }, []);
-
-  return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-bg-primary text-text-primary flex flex-col">
-        <header className="border-b border-slate-800/80 bg-bg-secondary/90">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-solar-amber/30 bg-solar-amber/10 text-solar-amber">
-                <Sun className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-base font-semibold tracking-tight text-text-primary">
-                  SolarGuard AI
-                </p>
-                <p className="text-xs text-text-secondary">
-                  Solar Intelligence Command Center
-                </p>
-              </div>
-            </div>
-
-            <span className="status-badge inline-flex items-center gap-2 rounded-full border border-slate-700 bg-bg-card px-3 py-1 text-xs font-medium text-text-secondary">
-              <Activity className="h-3.5 w-3.5 text-solar-amber" aria-hidden="true" />
-              Phase 1: Foundation &amp; Connectivity
-            </span>
-          </div>
-        </header>
-
-        <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-          <motion.section
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
-            className="space-y-8"
-          >
-            <div className="space-y-3">
-              <h1 className="text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">
-                Platform Foundation Ready
-              </h1>
-              <p className="max-w-2xl text-sm leading-relaxed text-text-secondary sm:text-base">
-                Monorepo environment, FastAPI API contract, and Vite React TypeScript client are
-                initialized. Solar plant analytics, regression models, and residual diagnostics will
-                be built in subsequent phases using verified raw datasets only.
-              </p>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-2">
-              <section
-                aria-labelledby="backend-status-heading"
-                className="rounded-xl border border-slate-800 bg-bg-card p-6"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <Server className="h-5 w-5 text-solar-amber" aria-hidden="true" />
-                    <h2
-                      id="backend-status-heading"
-                      className="text-lg font-medium text-text-primary"
-                    >
-                      Backend API Connectivity
-                    </h2>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => void handleRefresh()}
-                    disabled={connection.status === 'loading'}
-                    className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-700 bg-bg-secondary px-3 py-1.5 text-xs font-medium text-text-primary transition hover:border-solar-amber/60 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    <RefreshCw
-                      className={`h-3.5 w-3.5 ${
-                        connection.status === 'loading' ? 'animate-spin' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                    Refresh
-                  </button>
-                </div>
-
-                <div className="mt-5" aria-live="polite">
-                  {connection.status === 'loading' && (
-                    <div className="flex items-center gap-3 rounded-lg border border-slate-800 bg-bg-secondary p-4 text-sm text-text-secondary">
-                      <RefreshCw
-                        className="h-4 w-4 animate-spin text-solar-amber"
-                        aria-hidden="true"
-                      />
-                      <span>Checking GET /api/v1/health…</span>
-                    </div>
-                  )}
-
-                  {connection.status === 'connected' && (
-                    <div className="space-y-4">
-                      <div className="status-badge flex items-center gap-3 rounded-lg border border-perf-green/35 bg-perf-green/10 p-4 text-sm text-perf-green">
-                        <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-                        <div>
-                          <p className="font-medium">Connected to {connection.data.service}</p>
-                          <p className="text-xs text-text-secondary">
-                            Verified live response from /api/v1/health
-                          </p>
-                        </div>
-                      </div>
-
-                      <dl className="grid grid-cols-2 gap-3 text-sm">
-                        <div className="rounded-lg bg-bg-secondary p-3">
-                          <dt className="text-xs text-text-secondary">API Status</dt>
-                          <dd className="mt-1 font-mono font-medium uppercase text-perf-green">
-                            {connection.data.status}
-                          </dd>
-                        </div>
-                        <div className="rounded-lg bg-bg-secondary p-3">
-                          <dt className="text-xs text-text-secondary">Version</dt>
-                          <dd className="mt-1 font-mono font-medium text-text-primary">
-                            {connection.data.version}
-                          </dd>
-                        </div>
-                        <div className="rounded-lg bg-bg-secondary p-3">
-                          <dt className="text-xs text-text-secondary">Environment</dt>
-                          <dd className="mt-1 font-mono font-medium text-text-primary">
-                            {connection.data.environment}
-                          </dd>
-                        </div>
-                        <div className="rounded-lg bg-bg-secondary p-3">
-                          <dt className="text-xs text-text-secondary">Server Time</dt>
-                          <dd className="mt-1 font-mono text-xs font-medium text-text-primary">
-                            {formatUtcTimestamp(connection.data.timestamp_utc)}
-                          </dd>
-                        </div>
-                      </dl>
-                    </div>
-                  )}
-
-                  {connection.status === 'error' && (
-                    <div
-                      role="alert"
-                      className="status-badge flex items-start gap-3 rounded-lg border border-alert-red/40 bg-alert-red/10 p-4 text-sm text-alert-red"
-                    >
-                      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-                      <div>
-                        <p className="font-medium">Backend unreachable</p>
-                        <p className="mt-1 text-xs text-text-secondary">{connection.message}</p>
-                        <p className="mt-2 text-xs text-text-secondary">
-                          Start the FastAPI server on 127.0.0.1:8000 and click Refresh.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </section>
-
-              <section
-                aria-labelledby="phase-scope-heading"
-                className="rounded-xl border border-slate-800 bg-bg-card p-6"
-              >
-                <div className="flex items-center gap-3">
-                  <Database className="h-5 w-5 text-solar-amber" aria-hidden="true" />
-                  <h2 id="phase-scope-heading" className="text-lg font-medium text-text-primary">
-                    Phase 1 Scope &amp; Guardrails
-                  </h2>
-                </div>
-
-                <ul className="mt-5 space-y-3 text-sm text-text-secondary">
-                  <li className="flex items-start gap-2.5">
-                    <span
-                      className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-perf-green"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      Raw Kaggle solar generation &amp; weather CSV files remain unmodified under{' '}
-                      <code className="font-mono text-xs text-text-primary">data/raw/</code>.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span
-                      className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-solar-amber"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      Linear regression modeling and dataset preprocessing are scheduled for Phases
-                      2–3.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span
-                      className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-slate-400"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      No fabricated generation metrics or mock KPI charts are displayed before real
-                      data evaluation.
-                    </span>
-                  </li>
-                </ul>
-              </section>
-            </div>
-          </motion.section>
-        </main>
-
-        <footer className="border-t border-slate-800/80 bg-bg-secondary/60">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-6 py-4 text-xs text-text-secondary">
-            <span>SolarGuard AI • Linear Regression Renewable Energy Analytics</span>
-            <span>Phase 1 Initialization</span>
-          </div>
-        </footer>
-      </div>
-    </MotionConfig>
-  );
+    if (!drawer) return
+    const previous = document.activeElement as HTMLElement | null
+    document.body.style.overflow = 'hidden'
+    const panel = document.querySelector<HTMLElement>('.sidebar')
+    const focusable = Array.from(panel?.querySelectorAll<HTMLElement>('a, button:not([disabled])') || [])
+    panel?.querySelector<HTMLButtonElement>('.mobile-close')?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDrawer(false)
+      if (event.key === 'Tab' && focusable.length) {
+        const first = focusable[0], last = focusable[focusable.length - 1]
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; previous?.focus() }
+  }, [drawer])
+  const page = ({ '/': <Command/>, '/plants': <Plants/>, '/inverters': <Inverters/>, '/monitoring': <Monitoring/>, '/prediction': <Prediction/>, '/simulator': <Simulator/>, '/financial': <Financial/>, '/mathematics': <Mathematics/>, '/dataset': <Dataset/> } as Record<string, React.ReactNode>)[path]
+  return <MotionConfig reducedMotion="user"><div className={`app-shell ${collapsed ? 'is-collapsed' : ''}`}><aside className={`sidebar ${drawer ? 'drawer-open' : ''}`} role={drawer ? 'dialog' : undefined} aria-modal={drawer || undefined} aria-label="Main navigation"><Sidebar path={path} collapsed={collapsed} onClose={() => setDrawer(false)}/></aside>{drawer && <button className="drawer-backdrop" onClick={() => setDrawer(false)} aria-label="Close navigation"/>}<div className="app-body"><header className="topbar"><div className="topbar-left"><button className="icon-button desktop-toggle" onClick={() => setCollapsed(value => !value)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{collapsed ? <PanelLeftOpen size={20}/> : <PanelLeftClose size={20}/>}</button><button className="icon-button mobile-toggle" onClick={() => setDrawer(true)} aria-label="Open navigation"><Menu size={21}/></button><div className="breadcrumb"><span>SOLARGUARD</span><ChevronRight size={15}/><strong>{groups.flatMap(group => group.links).find(link => link.href === path)?.text || 'Not found'}</strong></div></div><div className="topbar-right"><Status title="API" onClick={health.retry} ok={health.status === 'ready' ? true : health.status === 'error' ? false : null} detail={health.status === 'ready' ? `Connected · ${health.data.version}` : health.status === 'error' ? 'Disconnected' : 'Checking'}/><Status title="Analytics" onClick={readiness.retry} ok={readiness.status === 'ready' ? true : readiness.status === 'error' ? false : null} detail={readiness.status === 'ready' ? 'Artifacts ready' : readiness.status === 'error' ? 'Unavailable' : 'Checking'}/><span className="history-pill"><Database size={14}/> Historical dataset</span></div></header><main id="main-content" className="main-content"><Suspense fallback={<Loading label="Opening workspace"/>}><motion.div key={path} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:.22}}>{page ?? <div className="not-found"><p className="eyebrow">404 / UNKNOWN ROUTE</p><h1>Workspace not found</h1><Link href="/" className="button primary"><ChevronLeft size={16}/> Return to Command Center</Link></div>}</motion.div></Suspense></main><footer className="footer"><span>SolarGuard AI · Linear regression intelligence</span><span>Historical validation · No live telemetry</span></footer></div></div>{health.status === 'error' && <div className="global-alert"><ErrorState error={health.error} retry={health.retry}/></div>}</MotionConfig>
 }
 
-export default App;
+export default App
