@@ -6,8 +6,8 @@
 | :--- | :--- | :--- |
 | **Phase 1** | Project foundation, monorepo setup, environment, minimal API & UI connectivity, docs | **Completed — `v0.1.0`** |
 | **Phase 2** | Dataset validation, timestamp normalization, missing/duplicate audit, EDA, clean joins | **Completed — `v0.2.0`** |
-| **Phase 3** | Linear Regression Model Development (simple & multiple LR, baselines, evaluation) | **Next — Linear Regression Model Development** |
-| **Phase 4** | Residual-based potential underperformance detection, energy/financial loss estimation | Pending |
+| **Phase 3** | Linear Regression Model Development (simple & multiple LR, baselines, evaluation) | **Completed — `v0.3.0`** |
+| **Phase 4** | Residual-based potential underperformance detection, energy/financial loss estimation | **Next — Potential Underperformance Detection and Financial Analytics** |
 | **Phase 5** | Full FastAPI endpoints, Pydantic contracts, ML inference service integration | Pending |
 | **Phase 6** | Solar Intelligence Command Center UI, charts, what-if simulator, math explainer | Pending |
 | **Phase 7** | End-to-end frontend, backend, and ML integration | Pending |
@@ -40,11 +40,20 @@
 
 ---
 
-## Phase 3 Prerequisites (Entry Criteria)
+## Phase 3 Deliverables (Completed — `v0.3.0`)
 
-Before beginning Phase 3 (Linear Regression Model Development):
+- Modular training (`ml/training/`), evaluation (`ml/evaluation/`), and inference (`ml/inference/`) packages with CLI runners (`scripts/train_models.py`, `scripts/evaluate_models.py`).
+- Twelve serialized predictors (`B1–B2`, `Z1–Z2`, `M1–M4`, `R1–R4`) in `models/phase3/` with SHA-256 checksums in `models/phase3/model_registry.json`.
+- Deterministic validation evaluation across four populations, `raw` vs. `clip_zero` comparison, multicollinearity diagnostics, supplementary per-inverter feasibility experiment, and 15 scientific figures in `reports/phase3/figures/`.
+- Deterministic validation selection of `M1_plant_1_slr_observed` (Plant 1) and `M3_plant_2_slr_observed` (Plant 2), with `data/processed/test.csv` strictly reserved and unparsed.
+- Unit and integration suites (`tests/test_model_training.py`, `tests/test_model_evaluation.py`, `tests/test_model_inference.py`) and updated docs (`docs/MODELING.md`, `docs/MODEL_EVALUATION.md`, `docs/ROADMAP.md`, `README.md`).
 
-1. Phase 2 implementation reviewed, committed to `main`, tagged `v0.2.0`, and pushed to GitHub.
-2. Explicit approval obtained to begin Phase 3 planning (`Plan → Review → Implement → Test → Review → Commit → Tag → Push → Next Phase`).
-3. Models trained strictly on `data/processed/train.csv`, validated on `data/processed/validation.csv`, with `data/processed/test.csv` reserved strictly for final evaluation.
-4. Primary algorithm remains Simple & Multiple Linear Regression using `IRRADIATION`, `AMBIENT_TEMPERATURE`, and `MODULE_TEMPERATURE` targeting `AC_POWER`.
+---
+
+## Phase 4 Prerequisites (Entry Criteria)
+
+Before beginning Phase 4 (Underperformance Detection & Loss Analytics):
+
+1. Phase 3 implementation reviewed, committed to `main`, tagged `v0.3.0`, and pushed to GitHub.
+2. Explicit approval obtained to begin Phase 4 planning (`Plan → Review → Implement → Test → Review → Commit → Tag → Push → Next Phase`).
+3. Use selected models (`M1_plant_1_slr_observed`, `M3_plant_2_slr_observed`) under `clip_zero` policy and Phase 2 interval continuity fields (`INTERVAL_MINUTES`, `MISSING_INTERVAL_COUNT`) without extrapolating across missing gaps.

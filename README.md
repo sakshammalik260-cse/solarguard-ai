@@ -5,7 +5,8 @@
 > **Current Stage**:
 > - **Phase 1**: Completed — `v0.1.0`
 > - **Phase 2**: Completed — `v0.2.0`
-> - **Phase 3**: Next — Linear Regression Model Development *(no models trained yet)*
+> - **Phase 3**: Completed — `v0.3.0` *(validation complete; `test.csv` reserved)*
+> - **Phase 4**: Next — Potential Underperformance Detection and Financial Analytics *(not yet implemented)*
 >
 > **Roadmap**: [docs/ROADMAP.md](docs/ROADMAP.md)  
 > **Repository**: https://github.com/sakshammalik260-cse/solarguard-ai
@@ -128,7 +129,11 @@ Run from repository root:
 # Phase 2 data preprocessing & EDA generation
 .\.venv\Scripts\python.exe scripts\run_phase2_preprocessing.py
 
-# Backend + preprocessing lint & tests (fixture tests run even without raw Kaggle CSVs)
+# Phase 3 linear regression training, validation evaluation & figures
+.\.venv\Scripts\python.exe scripts\train_models.py
+.\.venv\Scripts\python.exe scripts\evaluate_models.py
+
+# Backend + preprocessing + ML lint & tests (fixture tests run even without raw Kaggle CSVs)
 # Note: pyproject.toml uses a fixed --basetemp=.pytest_cache/basetemp; pass a unique --basetemp if running concurrent sessions
 .\.venv\Scripts\ruff.exe check .
 .\.venv\Scripts\pytest.exe
@@ -143,6 +148,17 @@ Set-Location ..
 
 ---
 
+## Phase 3 Verified Validation Summary (`clip_zero`, Dataset-Native Units)
+
+| Plant | Selected Model | Equation | Overall MAE | Overall RMSE | Overall R² | Daytime (`>=0.01`) RMSE | Daytime (`>=0.01`) R² |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| Plant 1 | `M1_plant_1_slr_observed` | `AC_POWER = 7.780675 + 1281.148977 * IRRADIATION` | 25.9861 | 42.3459 | 0.9869 | 58.7637 | 0.9700 |
+| Plant 2 | `M3_plant_2_slr_observed` | `AC_POWER = 30.121150 + 911.228014 * IRRADIATION` | 113.0317 | 200.6332 | 0.5983 | 279.2767 | 0.2961 |
+
+- **Scientific notes**: `R²` measures explained variance (not percentage accuracy); `M1` and `M3` have positive intercepts (producing positive predictions at zero irradiation); `R1–R4` operational-reference models carry target-conditioned selection bias; no verified fault labels exist; validation spans 5 days (`2020-06-08`–`2020-06-12`); anomaly detection and financial-loss analytics are deferred to Phase 4.
+
+---
+
 ## Dataset Provenance & Documentation
 
 The project uses the Kaggle *Solar Power Generation Data* dataset placed unmodified under `data/raw/` (142,917 total raw rows; 136,472 matched modeling rows across 34 days).
@@ -150,3 +166,5 @@ The project uses the Kaggle *Solar Power Generation Data* dataset placed unmodif
 - [docs/DATASET.md](docs/DATASET.md): Verified schemas, record counts, raw SHA-256 checksums, and Phase 2 audit summary.
 - [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md): Column types, native units, scaling uncertainties, and leakage rules.
 - [docs/PREPROCESSING.md](docs/PREPROCESSING.md): Timestamp normalization, merge audit, split strategy, and generated artifacts.
+- [docs/MODELING.md](docs/MODELING.md): OLS math, feature contracts, model registry, fitted equations, and multicollinearity diagnostics.
+- [docs/MODEL_EVALUATION.md](docs/MODEL_EVALUATION.md): Validation metrics, clipping policy, selection rationale, and residual analysis.
