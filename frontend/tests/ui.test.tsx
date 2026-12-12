@@ -44,6 +44,9 @@ it('keeps default financial request native-only and requires explicit assumption
   const explicit = JSON.parse(fetcher.mock.calls[1][1].body)
   expect(explicit.scenarios['4135001'].mode).toBe('watt')
   expect(explicit.scenarios['4136001'].mode).toBe('native')
+  fireEvent.change(screen.getByLabelText(/From · plant clock/), { target: { value: '2020-06-09T00:00' } })
+  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3))
+  expect(JSON.parse(fetcher.mock.calls[2][1].body)).toMatchObject({start:'2020-06-09T00:00:00',end:'2020-06-13T00:00:00'})
 })
 
 it('cancels an in-flight financial scenario when assumptions change', async () => {

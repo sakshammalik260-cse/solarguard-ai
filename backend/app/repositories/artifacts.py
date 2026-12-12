@@ -236,6 +236,9 @@ class ArtifactRepository:
                     if not self.TABLE_COLUMNS[kind] <= columns:
                         raise ArtifactFailure("Artifact table schema is invalid")
                 names = (
+                    "calibration_manifest",
+                    "threshold_sensitivity",
+                    "persistence_sensitivity",
                     "plant_summary",
                     "availability_summary",
                     "energy_deficit_summary",

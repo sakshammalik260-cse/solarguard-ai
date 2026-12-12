@@ -19,7 +19,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_all_eighteen_routes_and_reconciliation() -> None:
+def test_published_routes_and_reconciliation() -> None:
     with TestClient(create_app(), raise_server_exceptions=False) as client:
         get_paths = [
             "/api/v1/health",
@@ -159,8 +159,8 @@ def test_all_eighteen_routes_and_reconciliation() -> None:
         openapi = client.get("/api/openapi.json")
         assert openapi.status_code == 200
         specification = openapi.json()
-        assert specification["info"]["version"] == "0.5.0"
-        assert len([path for path in specification["paths"] if path.startswith("/api/v1/")]) == 18
+        assert specification["info"]["version"] == "0.7.0"
+        assert len([path for path in specification["paths"] if path.startswith("/api/v1/")]) == 24
         assert (
             "model_training_partition"
             in specification["components"]["schemas"]["Provenance"]["properties"]

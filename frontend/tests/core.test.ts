@@ -42,6 +42,13 @@ describe('illustrative OLS', () => {
     expect(fit?.intercept).toBeCloseTo(1)
     expect(fit?.sse).toBeCloseTo(0)
   })
+  it('fits the approved three-point viva example', () => {
+    const fit = fitOls([{id:1,x:1,y:2},{id:2,x:2,y:4},{id:3,x:3,y:6}])
+    expect(fit?.slope).toBeCloseTo(2)
+    expect(fit?.intercept).toBeCloseTo(0)
+    expect(fit?.sse).toBeCloseTo(0)
+    expect(fit?.residuals.every(value=>Math.abs(value)<1e-10)).toBe(true)
+  })
   it('handles insufficient, identical-x and nonfinite points', () => {
     expect(fitOls([{ id: 1, x: 0, y: 1 }])).toBeNull()
     expect(fitOls([{ id: 1, x: 2, y: 1 }, { id: 2, x: 2, y: 5 }])).toBeNull()

@@ -17,7 +17,7 @@ def test_health_endpoint_returns_ok() -> None:
     payload = response.json()
     assert payload["status"] == "ok"
     assert payload["service"] == "SolarGuard AI"
-    assert payload["version"] == "0.5.0"
+    assert payload["version"] == "0.7.0"
     assert payload["environment"] == "development"
 
     parsed_ts = datetime.fromisoformat(payload["timestamp_utc"])

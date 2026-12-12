@@ -9,10 +9,11 @@ const root = resolve(frontend, '..')
 const python = process.platform === 'win32' ? join(root, '.venv', 'Scripts', 'python.exe') : join(root, '.venv', 'bin', 'python')
 const code = 'import json; from app.main import create_app; print(json.dumps(create_app().openapi()))'
 const document = JSON.parse(execFileSync(python, ['-c', code], { cwd: root, env: { ...process.env, PYTHONPATH: join(root, 'backend') }, encoding: 'utf8' }))
-if (document.info.version !== '0.5.0' || Object.keys(document.paths).length !== 18) throw new Error('Unexpected Phase 5 OpenAPI version or route count')
+if (document.info.version !== '0.7.0' || Object.keys(document.paths).length !== 24) throw new Error('Unexpected Phase 7 OpenAPI version or route count')
 
 const mapping = {
   Provenance:'Provenance', Window:'Window', Health:'HealthResponse', Readiness:'ReadinessResponse', Plant:'Plant', PlantList:'PlantList', Inverter:'Inverter', InverterList:'InverterList', ModelSummary:'ModelSummary', ModelList:'ModelList', Metrics:'MetricSet', ModelDetail:'ModelDetail', Prediction:'PredictionResponse', BatchPrediction:'BatchPredictionResponse', TimePoint:'TimePoint', TimeSeries:'TimeSeriesResponse', Signals:'SignalCounts', MonitoringSummary:'MonitoringSummary', Event:'Event', EventList:'EventList', Availability:'AvailabilitySummary', PlantEnergy:'PlantEnergy', Energy:'EnergyResponse', Scenario:'ScenarioInput', FinancialResult:'FinancialResult', Financial:'FinancialResponse', Simulation:'SimulatorResponse', Dashboard:'DashboardResponse', Dataset:'DatasetResponse',
+  MonitoringObservation:'MonitoringObservation', ObservationList:'ObservationList', ComparisonPoint:'ComparisonPoint', ComparisonSeries:'ComparisonSeries', ModelObservation:'ModelObservation', ModelObservationSample:'ModelObservationSample', ResidualPoint:'ResidualPoint', ResidualSample:'ResidualSample', CalibrationThreshold:'CalibrationThreshold', ThresholdSensitivity:'ThresholdSensitivity', PersistenceSensitivity:'PersistenceSensitivity', CalibrationExplorer:'CalibrationExplorer', AvailabilitySlot:'AvailabilitySlot', AvailabilityGrid:'AvailabilityGrid',
 }
 const source = ts.createSourceFile('api.ts', readFileSync(join(frontend, 'src', 'types', 'api.ts'), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
 let checked = 0

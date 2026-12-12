@@ -1,4 +1,4 @@
-# Phase 5 analytical API
+# Phase 7 analytical API (implementation in review)
 
 The FastAPI service exposes the reviewed Phase 3 regression models and Phase 4 **validation** monitoring snapshot at `/api/v1`. It is a local academic service. It has no authentication or public deployment hardening; bind to `127.0.0.1` for development.
 
@@ -10,12 +10,12 @@ From the repository root in Windows PowerShell:
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-Open `/api/docs` for Swagger UI, `/api/redoc` for ReDoc, and `/api/openapi.json` for the Phase 6 TypeScript contract. Health is `/api/v1/health`; readiness is `/api/v1/readiness`. The existing Vite `/api` proxy and health connectivity page remain usable.
+Open `/api/docs` for Swagger UI, `/api/redoc` for ReDoc, and `/api/openapi.json` for the TypeScript contract. Health is `/api/v1/health`; readiness is `/api/v1/readiness`. The existing Vite `/api` proxy remains usable.
 
-Phase 6 can export the live, versioned OpenAPI document reproducibly after starting the backend:
+Export the live, versioned OpenAPI document after starting the backend:
 
 ```powershell
-Invoke-WebRequest -UseBasicParsing -Uri http://127.0.0.1:8000/api/openapi.json -OutFile "$env:TEMP\solarguard-openapi-v0.5.0.json"
+Invoke-WebRequest -UseBasicParsing -Uri http://127.0.0.1:8000/api/openapi.json -OutFile "$env:TEMP\solarguard-openapi-v0.7.0.json"
 ```
 
 The local frontend uses `/api/v1` through Vite's `/api` proxy. See [API_CONTRACTS.md](API_CONTRACTS.md) for request and response schemas, pagination, errors, availability, timestamps, model and signal identifiers, provenance, and native-only financial defaults.
@@ -27,6 +27,8 @@ The backend reads root `.env` using the location of its code, independently of t
 At startup, the repository verifies processed CSV hashes, all 12 model hashes, Phase 3 metadata, all 14 Phase 4 structured-output hashes, table headers, versions, policy routing, and summary reconciliation. It loads the four selected M1/R1/M3/R3 models and dashboard metadata. Other models and larger tables load lazily under a lock. Lazy loads recheck their startup fingerprints; a changed file invalidates readiness. Cached DataFrames are returned as copies. The snapshot ID in responses identifies the validated artifact set. Health and documentation remain available if validation fails; readiness and analytical endpoints return `503`.
 
 ## Endpoint inventory
+
+Phase 7 adds `GET /monitoring/observations`, `GET /monitoring/timeseries`, `GET /models/{model_id}/observations`, `GET /monitoring/residuals`, `GET /monitoring/calibration`, and `GET /monitoring/availability-grid` under the unchanged `/api/v1` prefix. All are bounded, read-only projections of validated local artifacts. See [SCIENTIFIC_VISUALIZATIONS.md](SCIENTIFIC_VISUALIZATIONS.md) for population and aggregation rules.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -48,6 +50,12 @@ At startup, the repository verifies processed CSV hashes, all 12 model hashes, P
 | POST | `/api/v1/analytics/financial` | Explicit plant-specific hypothetical scenarios |
 | POST | `/api/v1/simulator` | Two supported model responses and their difference |
 | GET | `/api/v1/dataset/summary` | Dataset provenance and limitations |
+| GET | `/api/v1/monitoring/observations` | Paginated validation observation evidence |
+| GET | `/api/v1/monitoring/timeseries` | Matched actual and model-response power |
+| GET | `/api/v1/models/{model_id}/observations` | Deterministic measured regression sample |
+| GET | `/api/v1/monitoring/residuals` | Bounded signed-residual sample |
+| GET | `/api/v1/monitoring/calibration` | Training thresholds and validation sensitivity metadata |
+| GET | `/api/v1/monitoring/availability-grid` | Paginated expected-slot status |
 
 Detailed fields, filters, examples, and errors are in [API_CONTRACTS.md](API_CONTRACTS.md). All analytical responses are Pydantic models and contain artifact provenance. The default dashboard and financial scenario emit **native power-unit-hours only**. No route exposes reserved test observations.
 
@@ -80,7 +88,7 @@ Measured on Windows 11, Python 3.14.7, with the existing local artifacts and in-
 | 50 monitoring events | 303.57 |
 | Default native financial scenario | 409.20 |
 
-Dashboard and financial calls currently recompute validated interval summaries from DataFrame copies; the event response derives inspection guidance from matching observations. These operations are candidates for bounded summary caching if Phase 6 usage shows a need.
+Dashboard and financial calls currently recompute validated interval summaries from DataFrame copies; the event response derives inspection guidance from matching observations. These operations are candidates for bounded summary caching if measured usage shows a need.
 
 Complete process startup, including Python imports, and actual HTTP server latency were not separately benchmarked. The lifespan measurement above includes artifact validation and selected-model loading after imports.
 

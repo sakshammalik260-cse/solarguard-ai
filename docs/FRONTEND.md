@@ -1,4 +1,4 @@
-# Phase 6 frontend implementation (awaiting review)
+# Frontend: published Phase 6 shell and Phase 7 integration in review
 
 The React 19, strict TypeScript, Vite and Tailwind application implements nine client-side routes: `/`, `/plants`, `/inverters`, `/monitoring`, `/prediction`, `/simulator`, `/financial`, `/mathematics`, and `/dataset`. `frontend/src/App.tsx` owns History API navigation, the responsive shell, route splitting, and separate API liveness/readiness indicators. Pages load only their own required analytical endpoints. Shared components in `components/` provide cards, status states, provenance, model controls and Recharts visualizations. `hooks/useResource.ts` cancels superseded requests and hides stale-key responses. `services/apiClient.ts` owns base URL, timeout, cancellation, query construction, public error envelopes and request IDs.
 
@@ -16,11 +16,13 @@ npm.cmd run build
 
 Start the existing FastAPI backend separately using the README command. Leave `VITE_API_BASE_URL` empty for the local `/api` Vite proxy. A deployed UI needs a reachable base URL and corresponding restricted backend CORS origin. The UI reads the approved Phase 5 endpoints; it does not access report files, train models, or load reserved test rows.
 
+Phase 7 diagnostic components use the same central client to read the additional six bounded routes. The local production bundle and latency figures below were measured for Phase 6; see [INTEGRATION.md](INTEGRATION.md) for Phase 7 measurements.
+
 The Command Center shows the published validation snapshot and separate native plant deficits. Plant and inverter workspaces show observed generation and roster-level evidence. Monitoring includes an event timeline, preserves original event timestamps and distinguishes `confirmed_within` from `overlaps`. Prediction and simulation use supported regression metadata and training feature ranges. Financial scenarios begin native-only; kWh and money require explicit plant assumptions and tariff. The Mathematics Lab separates illustrative draggable OLS points and an interactive monitoring-calculation example from backend-fitted regressions, metrics, and model-generated curves. Dataset Explorer explains chronology, authorized partitions and measurement uncertainty.
 
 Missing chart buckets remain gaps. Signal and associated deficit subsets overlap. Native units are not confirmed physical units or comparable across plants. Monitoring signals suggest potential underperformance, not confirmed faults. Historical observations are plant-clock naive timestamps; UI formatting never applies browser timezone conversion.
 
-The existing API cannot serve historical actual-versus-reference series, observation-level residual or irradiation scatterplots, or calibration distributions. Those visualizations remain Phase 7 candidates and require reviewed backend contracts before implementation. The current UI shows measured generation, approved summary counts, and explicitly labeled backend-generated prediction sweeps.
+Phase 7 adds matched actual/observed-model/reference-model time series in Command, Plant, Inverter and Monitoring workspaces; measured regression samples and residual scatters in Mathematics Lab; and calibration and availability views. These read verified artifacts through bounded API contracts. Raw calibration residual distributions remain unavailable because only summaries were retained.
 
 Frontend Vitest tests use synthetic fixtures only. Native Edge review covered all nine routes and representative narrow layouts; full breakpoint coverage, saved screenshots, Lighthouse measurement and a formal accessibility audit remain pending. Compilation and DOM tests do not replace those checks.
 

@@ -1,4 +1,6 @@
-# Phase 5 API contracts
+# Phase 7 API contracts (implementation in review)
+
+Six Phase 7 diagnostic responses add typed schemas without changing the first 18 routes. `GET /monitoring/observations` accepts plant, inverter, naive start/exclusive end, signal, eligibility, limit and offset. `GET /monitoring/timeseries` requires a plant and accepts inverter, window, `15min|hour|day`, `sum_reporting_inverters|mean_inverter`, limit and offset. `GET /models/{model_id}/observations` accepts `partition=train|validation` and a sample limit. `GET /monitoring/residuals` requires a plant and accepts inverter, window, `residual_type=observed|reference`, irradiation bounds and sample limit. `GET /monitoring/calibration` accepts an optional plant; sensitivity arrays always describe all plants. `GET /monitoring/availability-grid` accepts plant, inverter, window, limit and offset. Limits are 1–500. All monitoring windows are validation-only and at most seven days. Unsupported or reserved requests return the established public error envelope. Response schemas, nullable fields and provenance are defined in the generated OpenAPI document; sampling and aggregation rules are in [SCIENTIFIC_VISUALIZATIONS.md](SCIENTIFIC_VISUALIZATIONS.md).
 
 All endpoints use `/api/v1`. Examples below use the authorized validation period. Plant timestamps are naive plant-clock values in ISO 8601 without `Z`; health timestamps are UTC. The source window is `[start,end)` and defaults to `2020-06-08T00:00:00` through `2020-06-13T00:00:00`. Requesting any reserved test time returns `403 RESERVED_PARTITION` before historical loading. Training history starts `2020-05-15T00:00:00`; time-series queries cannot cross the train/validation boundary.
 
@@ -16,7 +18,7 @@ Every analytical response includes `artifact_provenance`: `snapshot_id`, model v
 
 ## Metadata and inference
 
-`GET /health` retains `status`, `service`, `version`, `environment`, `timestamp_utc`; version is `0.5.0`. `GET /readiness` returns `status: ready` and validation checks, or `503` with `ARTIFACT_UNAVAILABLE`/`ARTIFACT_INVALID` and check details. `GET /plants`, `/plants/{plant_id}`, `/plants/{plant_id}/inverters?limit=50&offset=0` return the two known plants (`4135001`, `4136001`) and their reviewed inverter rosters. Unknown IDs return `404`.
+`GET /health` retains `status`, `service`, `version`, `environment`, `timestamp_utc`; Phase 7 implementation version is `0.7.0`. `GET /readiness` returns `status: ready` and validation checks, or `503` with `ARTIFACT_UNAVAILABLE`/`ARTIFACT_INVALID` and check details. `GET /plants`, `/plants/{plant_id}`, `/plants/{plant_id}/inverters?limit=50&offset=0` return the two known plants (`4135001`, `4136001`) and their reviewed inverter rosters. Unknown IDs return `404`.
 
 `GET /models?plant_id=4135001` lists model IDs, types, objectives, versions, and selection flags. `GET /models/M1_plant_1_slr_observed` returns the ordered features, numeric intercept and coefficient object, fitted equation, training count and range, feature ranges, prediction policy, and overall and daytime MAE/MSE/RMSE/R². It also includes selection rationale and limitations. Observed-generation, operational-reference, mean-baseline, and zero-baseline objectives are distinct. R² is explained variance, not prediction accuracy; coefficients are not causal physical effects.
 

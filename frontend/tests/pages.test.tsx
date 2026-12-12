@@ -4,6 +4,7 @@ import type { Mock } from 'vitest'
 
 vi.mock('../src/services/apiClient', () => ({ get: vi.fn(), post: vi.fn(), query: (input: Record<string, string | number | undefined>) => { const s = new URLSearchParams(); Object.entries(input).forEach(([k,v]) => { if(v!==undefined&&v!=='')s.set(k,String(v)) }); return `?${s}` } }))
 vi.mock('../src/components/charts', () => ({ HistoryChart: () => <div>Historical chart</div>, SignalChart: () => <div>Signal chart</div>, CurveChart: () => <div>Regression curve</div>, EventTimeline: () => <div>Event timeline</div> }))
+vi.mock('../src/components/diagnostics', () => ({ ComparisonPanel: () => <div>Comparison chart</div>, AvailabilityPanel: () => <div>Availability grid</div>, ResidualExplorer: () => <div>Residual chart</div>, CalibrationPanel: () => <div>Calibration explorer</div>, RegressionEvidence: () => <div>Measured regression evidence</div> }))
 
 import { get, post } from '../src/services/apiClient'
 import Prediction from '../src/pages/Prediction'

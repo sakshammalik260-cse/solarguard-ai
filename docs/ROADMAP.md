@@ -9,8 +9,8 @@
 | **Phase 3** | Linear Regression Model Development (simple & multiple LR, baselines, evaluation) | **Completed — `v0.3.0`** |
 | **Phase 4** | Residual-based potential underperformance detection, energy/financial scenarios | **Completed — `v0.4.0`** |
 | **Phase 5** | FastAPI Backend Development and Analytical Service Integration | **Completed — `v0.5.0`** |
-| **Phase 6** | Solar Intelligence Command Center UI, charts, what-if simulator, math explainer | **Implementation in review — `v0.6.0` proposed** |
-| **Phase 7** | End-to-end frontend, backend, and ML integration | Pending |
+| **Phase 6** | Solar Intelligence Command Center UI, charts, what-if simulator, math explainer | **Completed — `v0.6.0`** |
+| **Phase 7** | End-to-end frontend, backend, and ML integration | **Implementation in review — `v0.7.0` proposed** |
 | **Phase 8** | Comprehensive testing, edge-case hardening, scientific validation | Pending |
 | **Phase 9** | Final documentation, deployment configuration (Vercel + Render), academic presentation prep | Pending |
 
@@ -66,6 +66,12 @@ The implementation adds training-only chronological residual calibration, separa
 
 The existing FastAPI application exposes 18 typed `/api/v1` endpoints for health/readiness, dashboard, plant/inverter roster, Phase 3 model explanation and inference, authorized history, Phase 4 monitoring and availability, interval-aware energy, explicit financial scenarios, simulator responses, and dataset context. A centralized read-only repository validates artifact fingerprints and versions at startup, maintains a snapshot identity, loads selected models, and bounds lazy caches. Missing artifacts degrade readiness without hiding liveness or docs. The reserved test partition remains inaccessible. Source fixes cover empty and absent-inverter interval grids, financial arithmetic overflow and two-plant combination rules, monitoring-policy validation, and Pytest temporary-directory reliability. Provenance distinguishes training history, validation history, interactive inputs, and model/dataset metadata; cross-partition history windows are rejected. See [API.md](API.md) and [API_CONTRACTS.md](API_CONTRACTS.md).
 
-## Phase 6 implementation (awaiting final review)
+## Phase 6 deliverables (Completed — `v0.6.0`)
 
-Nine React workspaces and a responsive industrial shell now consume the Phase 5 analytical API. They cover historical overview, plants, inverters, monitoring, regression prediction, what-if comparison, explicit financial scenarios, interactive OLS education and dataset provenance. Frontend tests, typechecking, linting, production build, live connectivity and visual review are phase exit checks. This implementation has not been committed, tagged or published. See [FRONTEND.md](FRONTEND.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), and [FRONTEND_API_INTEGRATION.md](FRONTEND_API_INTEGRATION.md).
+Nine React workspaces and a responsive industrial shell consume the Phase 5 analytical API. They cover historical overview, plants, inverters, monitoring, regression prediction, what-if comparison, explicit financial scenarios, interactive OLS education and dataset provenance. See [FRONTEND.md](FRONTEND.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), and [FRONTEND_API_INTEGRATION.md](FRONTEND_API_INTEGRATION.md).
+
+## Phase 7 implementation (awaiting final review)
+
+Six bounded diagnostic contracts expose validated monitoring observations, comparable actual/observed-model/reference-model power, deterministic real-data regression and residual samples, training calibration summaries, and expected-grid availability. Existing pages render these with explicit provenance and scientific labels. This work remains uncommitted and unpublished; reserved test evaluation is deferred to Phase 8. See [INTEGRATION.md](INTEGRATION.md) and [SCIENTIFIC_VISUALIZATIONS.md](SCIENTIFIC_VISUALIZATIONS.md).
+
+Implementation closure has automated frontend, backend and real-artifact verification. Full visual checks across all nine pages and the specified breakpoints, saved screenshots, browser end-to-end workflows and a formal accessibility audit remain pending owner review using the manual checklist in [INTEGRATION.md](INTEGRATION.md). These checks are not represented as passed by the automated suites.

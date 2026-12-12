@@ -6,6 +6,7 @@ from app.core.errors import ApiError
 from app.repositories.artifacts import ArtifactRepository
 from app.schemas import api as s
 from app.services import analytics as service
+from app.services import diagnostics
 
 router = APIRouter()
 START = "2020-06-08T00:00:00"
@@ -179,3 +180,95 @@ def simulator(
 @router.get("/dataset/summary", response_model=s.DatasetResponse, tags=["dataset"])
 def dataset(repo: ArtifactRepository = REPOSITORY_DEPENDENCY) -> s.DatasetResponse:
     return service.dataset(repo)
+
+
+@router.get("/monitoring/observations", response_model=s.ObservationList, tags=["monitoring"])
+def observation_rows(
+    plant_id: int | None = None,
+    inverter_id: str | None = None,
+    start: str = START,
+    end: str = END,
+    signal: str | None = None,
+    eligible: bool | None = None,
+    limit: int = 100,
+    offset: int = 0,
+    repo: ArtifactRepository = REPOSITORY_DEPENDENCY,
+) -> s.ObservationList:
+    return diagnostics.monitoring_observations(
+        repo, plant_id, inverter_id, start, end, signal, eligible, limit, offset
+    )
+
+
+@router.get("/monitoring/timeseries", response_model=s.ComparisonSeries, tags=["monitoring"])
+def comparison_rows(
+    plant_id: int,
+    inverter_id: str | None = None,
+    start: str = START,
+    end: str = END,
+    resolution: str = "hour",
+    aggregation: str = "sum_reporting_inverters",
+    limit: int = 500,
+    offset: int = 0,
+    repo: ArtifactRepository = REPOSITORY_DEPENDENCY,
+) -> s.ComparisonSeries:
+    return diagnostics.comparison_series(
+        repo, plant_id, inverter_id, start, end, resolution, aggregation, limit, offset
+    )
+
+
+@router.get(
+    "/models/{model_id}/observations", response_model=s.ModelObservationSample, tags=["models"]
+)
+def fitted_observations(
+    model_id: str,
+    partition: str = "validation",
+    limit: int = 300,
+    repo: ArtifactRepository = REPOSITORY_DEPENDENCY,
+) -> s.ModelObservationSample:
+    return diagnostics.model_observations(repo, model_id, partition, limit)
+
+
+@router.get("/monitoring/residuals", response_model=s.ResidualSample, tags=["monitoring"])
+def residual_rows(
+    plant_id: int,
+    inverter_id: str | None = None,
+    start: str = START,
+    end: str = END,
+    residual_type: str = "reference",
+    min_irradiation: float | None = None,
+    max_irradiation: float | None = None,
+    limit: int = 300,
+    repo: ArtifactRepository = REPOSITORY_DEPENDENCY,
+) -> s.ResidualSample:
+    return diagnostics.residuals(
+        repo,
+        plant_id,
+        inverter_id,
+        start,
+        end,
+        residual_type,
+        min_irradiation,
+        max_irradiation,
+        limit,
+    )
+
+
+@router.get("/monitoring/calibration", response_model=s.CalibrationExplorer, tags=["monitoring"])
+def calibration_summary(
+    plant_id: int | None = None,
+    repo: ArtifactRepository = REPOSITORY_DEPENDENCY,
+) -> s.CalibrationExplorer:
+    return diagnostics.calibration(repo, plant_id)
+
+
+@router.get("/monitoring/availability-grid", response_model=s.AvailabilityGrid, tags=["monitoring"])
+def availability_slots(
+    plant_id: int | None = None,
+    inverter_id: str | None = None,
+    start: str = START,
+    end: str = END,
+    limit: int = 100,
+    offset: int = 0,
+    repo: ArtifactRepository = REPOSITORY_DEPENDENCY,
+) -> s.AvailabilityGrid:
+    return diagnostics.availability_grid(repo, plant_id, inverter_id, start, end, limit, offset)

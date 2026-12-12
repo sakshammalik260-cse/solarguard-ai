@@ -1,5 +1,7 @@
 # SolarGuard AI — System Architecture
 
+Phase 7 adds `backend/app/services/diagnostics.py` for bounded read-only projections of the validated artifact repository. Pydantic schemas define the six responses; `frontend/src/components/diagnostics.tsx` consumes them through the existing typed client and keyed cancellation hook. Snapshot identity is checked before combining page data. Production coefficients, monitoring policy and artifact files remain unchanged. See [INTEGRATION.md](INTEGRATION.md).
+
 ## 1. Architectural Overview
 
 SolarGuard AI uses a clean modular monorepo separating the **React + TypeScript frontend**, **FastAPI backend**, and **Scikit-learn machine learning pipeline**, with a shared local `data/` and `models/` filesystem boundary.
@@ -43,7 +45,7 @@ solar panel/
 
 ### Phase 5 Analytical Service Boundary (`v0.5.0`)
 
-The `/api/v1` router now exposes 18 typed endpoints. HTTP handlers in `backend/app/api/v1/` delegate to `backend/app/services/analytics.py`; `backend/app/schemas/api.py` defines strict Pydantic request and response models; `backend/app/repositories/artifacts.py` owns trusted local file access, SHA-256 checks, version/schema reconciliation, the immutable snapshot ID, and bounded locked caches. Domain errors map to stable public envelopes in the app factory. Synchronous handlers keep Pandas and Scikit-learn work off the asynchronous event loop. The app lifespan establishes readiness after validating artifacts and loading M1/R1/M3/R3; health and OpenAPI remain available during degradation.
+The `/api/v1` router exposes 24 typed endpoints. HTTP handlers in `backend/app/api/v1/` delegate to `backend/app/services/analytics.py` and `backend/app/services/diagnostics.py`; `backend/app/schemas/api.py` defines strict Pydantic request and response models; `backend/app/repositories/artifacts.py` owns trusted local file access, SHA-256 checks, version/schema reconciliation, the immutable snapshot ID, and bounded locked caches. Domain errors map to stable public envelopes in the app factory. Synchronous handlers keep Pandas and Scikit-learn work off the asynchronous event loop. The app lifespan establishes readiness after validating artifacts and loading M1/R1/M3/R3; health and OpenAPI remain available during degradation.
 
 Historical reads use only `train.csv` and `validation.csv`, with plant-clock naive timestamps and a hard reserved-test boundary. Monitoring reads use the reviewed Phase 4 validation snapshot; requests do not recalibrate thresholds. The energy route filters fully contained interval-ledger records and recomputes endpoint eligibility from observation evidence. Financial routes use server-side native deficits and require explicit per-plant conversions for physical results. See [API.md](API.md) and [API_CONTRACTS.md](API_CONTRACTS.md) for startup, artifacts, and HTTP contracts.
 

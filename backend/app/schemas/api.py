@@ -248,6 +248,172 @@ class AvailabilitySummary(StrictSchema):
     artifact_provenance: Provenance
 
 
+class MonitoringObservation(StrictSchema):
+    timestamp: str
+    plant_id: int
+    inverter_id: str
+    irradiation: float | None
+    actual_power: float | None
+    observed_prediction: float | None
+    reference_prediction: float | None
+    observed_residual: float | None
+    reference_residual: float | None
+    positive_reference_deficit: float | None
+    relative_reference_gap_pct: float | None
+    residual_threshold: float | None
+    monitoring_eligible: bool
+    statistical_deviation: bool
+    reference_gap: bool
+    zero_output: bool
+    persistent_event_membership: bool
+    monitoring_status: str
+    observed_model_id: str
+    reference_model_id: str
+
+
+class ObservationList(StrictSchema):
+    window: Window
+    items: list[MonitoringObservation]
+    total: int
+    limit: int
+    offset: int
+    artifact_provenance: Provenance
+
+
+class ComparisonPoint(StrictSchema):
+    timestamp: str
+    actual_power: float | None
+    observed_prediction: float | None
+    reference_prediction: float | None
+    contributing_observations: int
+    possible_observations: int
+
+
+class ComparisonSeries(StrictSchema):
+    window: Window
+    plant_id: int
+    inverter_id: str | None
+    resolution: str
+    aggregation: str
+    items: list[ComparisonPoint]
+    total: int
+    limit: int
+    offset: int
+    eligible_observations: int
+    possible_observations: int
+    population_rule: str
+    artifact_provenance: Provenance
+
+
+class ModelObservation(StrictSchema):
+    timestamp: str
+    inverter_id: str
+    irradiation: float
+    actual_power: float
+    raw_prediction: float
+    applied_prediction: float
+
+
+class ModelObservationSample(StrictSchema):
+    model_id: str
+    plant_id: int
+    source_partition: Literal["train", "validation"]
+    evaluation_partition: Literal["validation"] | None
+    items: list[ModelObservation]
+    sample_count: int
+    eligible_population_size: int
+    sampling_method: str
+    eligibility_rule: str
+    artifact_provenance: Provenance
+
+
+class ResidualPoint(StrictSchema):
+    timestamp: str
+    inverter_id: str
+    irradiation: float | None
+    actual_power: float | None
+    predicted_power: float | None
+    signed_residual: float
+    positive_reference_deficit: float | None
+    residual_threshold: float | None
+    statistical_deviation: bool
+    reference_gap: bool
+    zero_output: bool
+
+
+class ResidualSample(StrictSchema):
+    window: Window
+    plant_id: int
+    inverter_id: str | None
+    residual_type: Literal["observed", "reference"]
+    items: list[ResidualPoint]
+    sample_count: int
+    eligible_population_size: int
+    sampling_method: str
+    artifact_provenance: Provenance
+
+
+class CalibrationThreshold(StrictSchema):
+    plant_id: int
+    bin_name: str
+    observation_count: int
+    positive_output_count: int
+    timestamp_count: int
+    day_count: int
+    residual_threshold: float
+    conditional_threshold: float | None
+    absolute_deficit_floor: float
+    denominator_floor: float
+    median_residual: float
+    mad_residual: float
+    pooled_bins: list[str]
+
+
+class ThresholdSensitivity(StrictSchema):
+    residual_quantile: float
+    statistical_deviation_count: int
+    persistent_event_count: int
+
+
+class PersistenceSensitivity(StrictSchema):
+    consecutive_observations: int
+    persistent_event_count: int
+
+
+class CalibrationExplorer(StrictSchema):
+    source_partition: Literal["train"]
+    sensitivity_partition: Literal["validation"]
+    policy_version: str
+    thresholds: list[CalibrationThreshold]
+    fold_count: int
+    all_eligible_includes_zero_output: bool
+    conditional_positive_output_is_diagnostic_only: bool
+    threshold_sensitivity_all_plants: list[ThresholdSensitivity]
+    persistence_sensitivity_all_plants: list[PersistenceSensitivity]
+    scientific_limitations: list[str]
+    artifact_provenance: Provenance
+
+
+class AvailabilitySlot(StrictSchema):
+    timestamp: str
+    plant_id: int
+    inverter_id: str
+    generation_present: bool
+    weather_present: bool
+    merged_modeling_present: bool
+    data_status: str
+    monitoring_status: str | None
+
+
+class AvailabilityGrid(StrictSchema):
+    window: Window
+    items: list[AvailabilitySlot]
+    total: int
+    limit: int
+    offset: int
+    artifact_provenance: Provenance
+
+
 class PlantEnergy(StrictSchema):
     plant_id: int
     status: str
