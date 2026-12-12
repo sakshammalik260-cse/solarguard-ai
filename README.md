@@ -2,7 +2,12 @@
 
 **SolarGuard AI** is an intelligent solar power prediction and performance monitoring platform built around **Simple and Multiple Linear Regression** for an academic Introduction to Problem Solving (IPS) engineering project.
 
-> **Current Stage**: **Phase 1 Complete (`v0.1.0`) — Project Foundation & Environment Setup Verified** (see [docs/ROADMAP.md](docs/ROADMAP.md)).  
+> **Current Stage**:
+> - **Phase 1**: Completed — `v0.1.0`
+> - **Phase 2**: Completed — `v0.2.0`
+> - **Phase 3**: Next — Linear Regression Model Development *(no models trained yet)*
+>
+> **Roadmap**: [docs/ROADMAP.md](docs/ROADMAP.md)  
 > **Repository**: https://github.com/sakshammalik260-cse/solarguard-ai
 
 ---
@@ -120,7 +125,11 @@ Open `http://127.0.0.1:5173` in your browser.
 Run from repository root:
 
 ```powershell
-# Backend lint & tests
+# Phase 2 data preprocessing & EDA generation
+.\.venv\Scripts\python.exe scripts\run_phase2_preprocessing.py
+
+# Backend + preprocessing lint & tests (fixture tests run even without raw Kaggle CSVs)
+# Note: pyproject.toml uses a fixed --basetemp=.pytest_cache/basetemp; pass a unique --basetemp if running concurrent sessions
 .\.venv\Scripts\ruff.exe check .
 .\.venv\Scripts\pytest.exe
 
@@ -134,6 +143,10 @@ Set-Location ..
 
 ---
 
-## Dataset Provenance
+## Dataset Provenance & Documentation
 
-The project uses the Kaggle *Solar Power Generation Data* dataset placed unmodified under `data/raw/` (142,917 total data rows across 4 CSV files). See [docs/DATASET.md](docs/DATASET.md) for verified schemas, record counts, SHA-256 checksums, and timestamp format notes.
+The project uses the Kaggle *Solar Power Generation Data* dataset placed unmodified under `data/raw/` (142,917 total raw rows; 136,472 matched modeling rows across 34 days).
+
+- [docs/DATASET.md](docs/DATASET.md): Verified schemas, record counts, raw SHA-256 checksums, and Phase 2 audit summary.
+- [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md): Column types, native units, scaling uncertainties, and leakage rules.
+- [docs/PREPROCESSING.md](docs/PREPROCESSING.md): Timestamp normalization, merge audit, split strategy, and generated artifacts.

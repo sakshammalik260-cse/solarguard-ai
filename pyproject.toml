@@ -1,7 +1,7 @@
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["backend", "ml", "scripts", "tests"]
+src = [".", "backend"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -9,4 +9,4 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.pytest.ini_options]
 testpaths = ["backend/tests", "tests"]
 pythonpath = ["backend", "."]
-addopts = "-v"
+addopts = "-v --basetemp=.pytest_cache/basetemp"

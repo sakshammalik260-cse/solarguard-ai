@@ -57,9 +57,10 @@ Granularity: **Plant-level** environmental sensor readings per timestamp.
 
 ---
 
-## 4. Phase 2 Notes & Known Dataset Quirks
+## 4. Phase 2 Audit Findings & Dataset Quirks
 
-1. **Timestamp format mismatch**: `Plant_1_Generation_Data.csv` uses `DD-MM-YYYY HH:MM`, whereas `Plant_1_Weather_Sensor_Data.csv`, `Plant_2_Generation_Data.csv`, and `Plant_2_Weather_Sensor_Data.csv` use `YYYY-MM-DD HH:MM:SS`. Explicit format parsing (`format="%d-%m-%Y %H:%M"` vs ISO format) is required in Phase 2 to prevent day/month swapping or parsing failures.
-2. **Join granularity**: Generation rows are per inverter (`SOURCE_KEY`), while weather rows are per plant (`PLANT_ID`). Joining must align normalized `DATE_TIME` and `PLANT_ID` without dropping or duplicating mismatches silently.
-3. **Measurement units & scale differences**: Plant 1 and Plant 2 `DC_POWER` scales and sensor units must be verified explicitly during Phase 2 EDA (never assumed identical).
-4. **Chronological splitting**: Multiple inverters share each timestamp, so train/validation/test splits in Phase 3 must group by timestamp chronologically to avoid data leakage.
+1. **Timestamp format mismatch**: `Plant_1_Generation_Data.csv` uses `DD-MM-YYYY HH:MM`, whereas `Plant_1_Weather_Sensor_Data.csv`, `Plant_2_Generation_Data.csv`, and `Plant_2_Weather_Sensor_Data.csv` use `YYYY-MM-DD HH:MM:SS`. Explicit format parsing (`format="%d-%m-%Y %H:%M"` vs `%Y-%m-%d %H:%M:%S`) is enforced in `ml/preprocessing/loader.py`.
+2. **Calendar window & missing intervals**: Both plants cover `2020-05-15 00:00:00` to `2020-06-17 23:45:00` (`3,264` expected 15-minute slots). Plant 1 generation has `106` missing plant slots (`3,158` present) and weather has `82` missing slots (`3,182` present). Plant 2 generation and weather each have `5` missing slots (`3,259` present). Inverter completeness varies from `3,104–3,155` rows in Plant 1 and `2,355–3,259` rows in Plant 2 (`IQ2d7wF4YD8zU1Q` has a `12,630`-minute gap).
+3. **Many-to-one merge audit**: Joining on `["PLANT_ID", "DATE_TIME"]` yields `136,472` matched rows (`68,774` Plant 1 + `67,698` Plant 2), excludes `4` Plant 1 generation rows at `2020-06-03 14:00:00` lacking weather data, and identifies `25` weather-only timestamps in Plant 1.
+4. **Empirical measurement-unit & scaling observations**: When `AC_POWER > 0`, empirical `DC_POWER / AC_POWER` median ratio is `10.2202` in Plant 1 vs. `1.0220` in Plant 2, and `TOTAL_YIELD` spans `6.18M–7.85M` (Plant 1) vs. `0–2.25B` (Plant 2, with `563` zero values). Original scales are preserved without rescaling; see [docs/DATA_DICTIONARY.md](DATA_DICTIONARY.md) and [docs/PREPROCESSING.md](PREPROCESSING.md).
+5. **Chronological splitting**: Common midnight-aligned splits (`train`: `2020-05-15`–`2020-06-07`, `94,276` rows; `validation`: `2020-06-08`–`2020-06-12`, `21,120` rows; `test`: `2020-06-13`–`2020-06-17`, `21,076` rows) keep all inverters sharing a timestamp inside the same split with zero timestamp overlap.
