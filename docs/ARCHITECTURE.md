@@ -1,5 +1,9 @@
 # SolarGuard AI — System Architecture
 
+Phase 9 has two isolated artifact profiles. The public `demo` image generates fictional Aster/Boreal records, fits separate models and calibrates separate monitoring reports during its Docker build, then copies only its synthetic 37-file runtime bundle into the final image. The protected `deployment` profile is a local-only read-only mount of approved academic train/validation artifacts. The root `.dockerignore` excludes original datasets, academic models/reports and owner approvals. FastAPI serves the compiled React application and 24 API routes on one origin with edition provenance, a persistent public-demo banner and deep-link fallback. See [DEPLOYMENT.md](DEPLOYMENT.md).
+
+Phase 8 preparation adds `ml/validation/` for the frozen pre-test protocol and report logic, plus a guarded local CLI at `scripts/run_phase8_validation.py`. These components are separate from public FastAPI routes and cannot make reserved observations accessible through `/api/v1`. The CLI defaults to metadata and byte-hash verification; its reserved-test branch requires a separate owner approval record. See [SCIENTIFIC_PROTOCOL.md](SCIENTIFIC_PROTOCOL.md) and [VALIDATION.md](VALIDATION.md).
+
 Phase 7 adds `backend/app/services/diagnostics.py` for bounded read-only projections of the validated artifact repository. Pydantic schemas define the six responses; `frontend/src/components/diagnostics.tsx` consumes them through the existing typed client and keyed cancellation hook. Snapshot identity is checked before combining page data. Production coefficients, monitoring policy and artifact files remain unchanged. See [INTEGRATION.md](INTEGRATION.md).
 
 ## 1. Architectural Overview

@@ -1,4 +1,4 @@
-# Frontend and Phase 7 API contract (implementation in review)
+# Frontend and Phase 7 API contract (`v0.7.0` published)
 
 The client uses `/api/v1` through the Vite `/api` proxy or the `VITE_API_BASE_URL` origin. `frontend/src/types/api.ts` contains explicit response interfaces aligned to `backend/app/schemas/api.py`; `frontend/src/services/apiClient.ts` is the only fetch boundary. Query fields are serialized by `URLSearchParams`; POST bodies are JSON. A 15-second timeout, AbortSignal propagation, normalized API errors, request IDs, and filter-key cancellation prevent stale data from replacing a newer view. Multi-endpoint pages compare `artifact_provenance.snapshot_id` before combining results.
 

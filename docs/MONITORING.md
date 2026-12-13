@@ -1,5 +1,7 @@
 # Phase 4 Monitoring — v0.4.0
 
+The Phase 8 pre-test freeze records this provisional policy and all eight exact plant/bin thresholds in [SCIENTIFIC_PROTOCOL.md](SCIENTIFIC_PROTOCOL.md). A future authorized reserved-test run will reuse these artifacts without calibration or policy tuning. Signal counts remain potential-underperformance descriptions, not fault detection accuracy.
+
 ## Scope and models
 
 Phase 4 analyzes inverter observations in the five-day validation window, June 8–12, 2020. `M1`/`M3` remain the observed-generation predictors and `R1`/`R3` are separate operational-reference predictors for Plants 1/2. The reference models were trained on `IRRADIATION >= 0.01` and `AC_POWER > 0`; this target-conditioned population does **not** establish healthy equipment or maximum possible output. `R2`/`R4` remain supplementary comparisons. No equipment-fault labels exist.

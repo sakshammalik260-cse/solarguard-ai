@@ -10,9 +10,9 @@
 | **Phase 4** | Residual-based potential underperformance detection, energy/financial scenarios | **Completed — `v0.4.0`** |
 | **Phase 5** | FastAPI Backend Development and Analytical Service Integration | **Completed — `v0.5.0`** |
 | **Phase 6** | Solar Intelligence Command Center UI, charts, what-if simulator, math explainer | **Completed — `v0.6.0`** |
-| **Phase 7** | End-to-end frontend, backend, and ML integration | **Implementation in review — `v0.7.0` proposed** |
-| **Phase 8** | Comprehensive testing, edge-case hardening, scientific validation | Pending |
-| **Phase 9** | Final documentation, deployment configuration (Vercel + Render), academic presentation prep | Pending |
+| **Phase 7** | End-to-end frontend, backend, and ML integration | **Completed — `v0.7.0`** |
+| **Phase 8** | Comprehensive testing, edge-case hardening, scientific validation | **Protocol prepared; held-out evaluation awaits owner approval file** |
+| **Phase 9** | Artifact-isolated Docker and deployment preparation | **Public synthetic demo implemented locally; Docker and Render deployment unverified** |
 
 ---
 
@@ -70,8 +70,18 @@ The existing FastAPI application exposes 18 typed `/api/v1` endpoints for health
 
 Nine React workspaces and a responsive industrial shell consume the Phase 5 analytical API. They cover historical overview, plants, inverters, monitoring, regression prediction, what-if comparison, explicit financial scenarios, interactive OLS education and dataset provenance. See [FRONTEND.md](FRONTEND.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), and [FRONTEND_API_INTEGRATION.md](FRONTEND_API_INTEGRATION.md).
 
-## Phase 7 implementation (awaiting final review)
+## Phase 7 deliverables (Completed — `v0.7.0`)
 
-Six bounded diagnostic contracts expose validated monitoring observations, comparable actual/observed-model/reference-model power, deterministic real-data regression and residual samples, training calibration summaries, and expected-grid availability. Existing pages render these with explicit provenance and scientific labels. This work remains uncommitted and unpublished; reserved test evaluation is deferred to Phase 8. See [INTEGRATION.md](INTEGRATION.md) and [SCIENTIFIC_VISUALIZATIONS.md](SCIENTIFIC_VISUALIZATIONS.md).
+Six bounded diagnostic contracts expose validated monitoring observations, comparable actual/observed-model/reference-model power, deterministic real-data regression and residual samples, training calibration summaries, and expected-grid availability. Existing pages render these with explicit provenance and scientific labels. Reserved test evaluation is deferred to a separate Phase 8 approval. See [INTEGRATION.md](INTEGRATION.md) and [SCIENTIFIC_VISUALIZATIONS.md](SCIENTIFIC_VISUALIZATIONS.md).
 
 Implementation closure has automated frontend, backend and real-artifact verification. Full visual checks across all nine pages and the specified breakpoints, saved screenshots, browser end-to-end workflows and a formal accessibility audit remain pending owner review using the manual checklist in [INTEGRATION.md](INTEGRATION.md). These checks are not represented as passed by the automated suites.
+
+## Phase 8 preparation (reviewed; reserved-test approval-file gate remains)
+
+The pre-evaluation protocol freezes all twelve production models, the provisional monitoring policy, eight plant/bin thresholds, partition boundaries and evaluation/reporting decisions. A guarded runner checks the frozen fingerprints and reproduces authorized validation metrics. Synthetic fixtures cover partition rejection and interval/financial arithmetic. Nine final report contracts and three descriptive figures are prepared but remain unpopulated for the reserved test. Full browser acceptance remains open. See [SCIENTIFIC_PROTOCOL.md](SCIENTIFIC_PROTOCOL.md), [VALIDATION.md](VALIDATION.md) and [QUALITY_ASSURANCE.md](QUALITY_ASSURANCE.md). A pre-existing preprocessing integration test parsed raw reserved-calendar rows during Phase 8 preparation, contrary to the requested gate; no held-out model or monitoring evaluation was run. Owner review of this deviation is required before proceeding.
+
+## Phase 9 public demo release candidate (`v1.0.0-rc.1`)
+
+The separate public edition generates fictional Aster/Boreal weather and inverter readings with fixed seed `26013`, then fits and evaluates its own regression models and calibrates its own provisional monitoring reports. Its 37-file runtime bundle is isolated from the protected academic data and carries a synthetic provenance manifest. All nine pages and 24 API contracts remain available. The API uses `DEMO_` model identifiers, `demo-` versions and snapshot IDs, fictional plant labels, and `edition: synthetic_demo`. The frontend displays a persistent synthetic-data banner. Financial calculations remain native-only without explicit conversions and tariffs. Two local builds reproduced all 37 runtime file hashes. See [DEPLOYMENT.md](DEPLOYMENT.md).
+
+The root Dockerfile defaults to the public demo stage for direct GitHub-to-Render builds. A separate `runtime` target supports local-only academic mounting. Docker is unavailable locally; no image size, Linux container memory, Render build, HTTPS service or browser acceptance result is claimed. The owner will publish the release candidate manually after review. The Phase 8 academic held-out evaluation is still pending owner authorization and has not been run.

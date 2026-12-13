@@ -1,6 +1,8 @@
-# Phase 7 analytical API (implementation in review)
+# Phase 7 analytical API (`v0.7.0` published)
 
-The FastAPI service exposes the reviewed Phase 3 regression models and Phase 4 **validation** monitoring snapshot at `/api/v1`. It is a local academic service. It has no authentication or public deployment hardening; bind to `127.0.0.1` for development.
+The FastAPI service exposes 24 `/api/v1` contracts in two explicitly isolated editions. The academic `local`/`deployment` profiles expose reviewed Phase 3/4 artifacts only on the owner machine; bind local development to `127.0.0.1`. The public `demo` profile uses independently generated fictional data, fitted models and validation monitoring, with no academic artifact fallback. The public edition has no user accounts or private data entry; it is illustrative, not a live plant service.
+
+Phase 8 preparation leaves the academic 24 routes and version `0.7.0` unchanged. The public demo uses the same 24 contracts and `APP_VERSION=1.0.0-rc.1-demo`. Reserved test evaluation, if separately approved, runs only through the isolated local CLI described in [VALIDATION.md](VALIDATION.md); no test observation is served by this API.
 
 ## Start and prepare artifacts
 
@@ -95,3 +97,9 @@ Complete process startup, including Python imports, and actual HTTP server laten
 ## Scientific boundaries
 
 The approved monitoring policy is provisional: irradiation cutoff 0.05, lower-tail quantile 0.05, persistence of three consecutive observations. Signals indicate **potential underperformance**, not confirmed faults. The five-day validation window does not establish seasonal performance. Operational-reference models are affected by target-conditioned selection. `AC_POWER` physical units and tariffs are unverified. Native deficit totals are modeled reference gaps, not measured recoverable energy or verified losses. Physical and monetary amounts require explicit plant-specific assumptions. The simulator expresses fitted regression associations, not causal effects or guaranteed future generation.
+
+## Public demo contract
+
+Set `APP_EDITION=public_demo` and `ARTIFACT_PROFILE=demo` with the generated `deployment/public_demo/artifacts` bundle and compile the frontend with `VITE_PUBLIC_DEMO=1`. Every analytical `artifact_provenance` includes `edition: synthetic_demo` and a `demo-` snapshot ID; academic responses use `edition: academic`. Demo model identifiers are prefixed `DEMO_` and are the only accepted model IDs in that profile. Model and provisional policy versions are prefixed `demo-`; these identify independently generated fit/calibration artifacts even though the same pipeline code is reused. Plant IDs are internal routing keys, while labels name fictional Aster and Boreal. Dataset source and scientific limitations identify synthetic generation. The synthetic plant-clock calendar is 15 May to 17 June 2020; only training (15 May to 8 June) and validation (8 to 13 June) are served. The synthetic reserved period is excluded from the runtime bundle. Academic source partitions and pending held-out evaluation are unchanged.
+
+Demo default financial responses are native-only; physical kWh and monetary values require explicit, hypothetical plant-specific conversion and tariff inputs. Monitoring remains provisional and does not prove a fault. See [DEPLOYMENT.md](DEPLOYMENT.md) for the two-edition build.

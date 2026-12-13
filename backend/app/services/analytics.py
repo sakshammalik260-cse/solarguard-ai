@@ -27,6 +27,24 @@ LIMITATIONS = [
 ]
 
 
+def limitations(repo: ArtifactRepository) -> list[str]:
+    if repo.profile == "demo":
+        return [
+            "All plants, inverters, observations, model fits, thresholds and "
+            "scenarios are synthetic.",
+            "Demo metrics do not describe the academic Kaggle dataset or real equipment.",
+            *LIMITATIONS,
+        ]
+    return LIMITATIONS
+
+
+def public_policy(repo: ArtifactRepository) -> dict:
+    """Expose the shared rule with an edition-specific policy identity."""
+    result = MonitoringPolicy().as_dict()
+    result["policy_version"] = repo.external_policy_version(result["policy_version"])
+    return result
+
+
 def provenance(
     repo: ArtifactRepository,
     analysis_partition: str = "validation",
@@ -82,10 +100,12 @@ def plants(repo: ArtifactRepository) -> s.PlantList:
     items = [
         s.Plant(
             plant_id=pid,
-            label=f"Plant {i}",
+            label=("Aster Fictional Plant" if i == 1 else "Boreal Fictional Plant")
+            if repo.profile == "demo"
+            else f"Plant {i}",
             inverter_count=len(repo.roster[pid]),
-            selected_observed_model_id=MODEL_IDS[pid][0],
-            selected_reference_model_id=MODEL_IDS[pid][1],
+            selected_observed_model_id=repo.external_model_id(MODEL_IDS[pid][0]),
+            selected_reference_model_id=repo.external_model_id(MODEL_IDS[pid][1]),
         )
         for i, pid in enumerate(sorted(repo.roster), 1)
     ]
@@ -127,11 +147,11 @@ def models(repo: ArtifactRepository, pid: int | None = None) -> s.ModelList:
         plant_id(repo, pid)
     items = [
         s.ModelSummary(
-            model_id=key,
+            model_id=repo.external_model_id(key),
             plant_id=int(entry["plant_id"]),
             model_type=entry["model_type"],
             training_objective=entry["training_objective"],
-            model_version=entry["model_version"],
+            model_version=repo.external_model_version(entry["model_version"]),
             selected=key
             in (MODEL_IDS[int(entry["plant_id"])][0], MODEL_IDS[int(entry["plant_id"])][1]),
         )
@@ -148,6 +168,7 @@ def models(repo: ArtifactRepository, pid: int | None = None) -> s.ModelList:
 
 
 def model_detail(repo: ArtifactRepository, model_id: str) -> s.ModelDetail:
+    model_id = repo.internal_model_id(model_id)
     entry = repo.registry["models"].get(model_id)
     if entry is None:
         raise ApiError(404, "UNKNOWN_MODEL", "Unknown model")
@@ -156,11 +177,11 @@ def model_detail(repo: ArtifactRepository, model_id: str) -> s.ModelDetail:
     selection = repo.reports["model_selection"]["plants"][f"plant_{pid}"]
     metrics = entry["validation_metrics"]["clip_zero"]
     return s.ModelDetail(
-        model_id=model_id,
+        model_id=repo.external_model_id(model_id),
         plant_id=pid,
         model_type=entry["model_type"],
         training_objective=entry["training_objective"],
-        model_version=entry["model_version"],
+        model_version=repo.external_model_version(entry["model_version"]),
         selected=selected,
         ordered_features=entry["feature_names"],
         intercept=entry["intercept"],
@@ -200,7 +221,7 @@ def _predict(
     repo: ArtifactRepository, pid: int, model_id: str | None, rows: list[dict[str, int | float]]
 ) -> tuple[str, Any, list[Any]]:
     plant_id(repo, pid)
-    chosen = model_id or MODEL_IDS[pid][0]
+    chosen = repo.internal_model_id(model_id) if model_id else MODEL_IDS[pid][0]
     entry = repo.registry["models"].get(chosen)
     if entry is None:
         raise ApiError(404, "UNKNOWN_MODEL", "Unknown model")
@@ -264,8 +285,10 @@ def _predict(
 def predict(repo: ArtifactRepository, request: s.PredictRequest) -> s.PredictionResponse:
     chosen, result, _ = _predict(repo, request.plant_id, request.model_id, [request.features])
     return s.PredictionResponse(
-        model_id=chosen,
-        model_version=repo.registry["models"][chosen]["model_version"],
+        model_id=repo.external_model_id(chosen),
+        model_version=repo.external_model_version(
+            repo.registry["models"][chosen]["model_version"]
+        ),
         plant_id=request.plant_id,
         training_objective=result.training_objective,
         raw_prediction=result.predictions_raw[0],
@@ -295,8 +318,10 @@ def predict_batch(
         for i in range(len(request.rows))
     ]
     return s.BatchPredictionResponse(
-        model_id=chosen,
-        model_version=repo.registry["models"][chosen]["model_version"],
+        model_id=repo.external_model_id(chosen),
+        model_version=repo.external_model_version(
+            repo.registry["models"][chosen]["model_version"]
+        ),
         plant_id=request.plant_id,
         training_objective=result.training_objective,
         prediction_policy=result.policy_applied,
@@ -435,9 +460,9 @@ def monitoring(
         multiple_signal_observations=int((active > 1).sum()),
         signals=s.SignalCounts(**signal_count),
         persistent_events_by_signal=s.SignalCounts(**event_count),
-        policy=MonitoringPolicy().as_dict(),
+        policy=public_policy(repo),
         artifact_provenance=provenance(repo),
-        scientific_limitations=LIMITATIONS,
+        scientific_limitations=limitations(repo),
     )
 
 
@@ -625,7 +650,7 @@ def energy(repo: ArtifactRepository, pid: int | None, start: str, end: str) -> s
         scientific_limitations=[
             "Plant native scales are unverified; combined native totals are bookkeeping only.",
             "Statistical and persistent subsets overlap and must not be added.",
-            *LIMITATIONS,
+            *limitations(repo),
         ],
     )
 
@@ -693,7 +718,7 @@ def financial(repo: ArtifactRepository, request: s.FinancialRequest) -> s.Financ
         scientific_limitations=[
             "Unit conversion and tariffs are hypothetical, not verified plant facts.",
             "No annual extrapolation or verified financial loss is provided.",
-            *LIMITATIONS,
+            *limitations(repo),
         ],
     )
 
@@ -711,8 +736,8 @@ def simulator(repo: ArtifactRepository, request: s.SimulatorRequest) -> s.Simula
         raise ApiError(422, "NUMERIC_RESULT_NOT_FINITE", "Simulation percentage is non-finite")
     entry = repo.registry["models"][chosen]
     return s.SimulatorResponse(
-        model_id=chosen,
-        model_version=entry["model_version"],
+        model_id=repo.external_model_id(chosen),
+        model_version=repo.external_model_version(entry["model_version"]),
         baseline_prediction=baseline,
         modified_prediction=modified,
         absolute_change=change,
@@ -734,7 +759,10 @@ def dashboard(repo: ArtifactRepository) -> s.DashboardResponse:
     selected = [
         item
         for item in models(repo).items
-        if item.model_id in (MODEL_IDS[4135001][0], MODEL_IDS[4136001][0])
+        if item.model_id in (
+            repo.external_model_id(MODEL_IDS[4135001][0]),
+            repo.external_model_id(MODEL_IDS[4136001][0]),
+        )
     ]
     return s.DashboardResponse(
         plant_count=len(repo.roster),
@@ -747,9 +775,9 @@ def dashboard(repo: ArtifactRepository) -> s.DashboardResponse:
         persistent_events_by_signal=s.SignalCounts(**overall["persistent_events_by_signal"]),
         energy=energy_report,
         selected_models=selected,
-        policy=MonitoringPolicy().as_dict(),
+        policy=public_policy(repo),
         artifact_provenance=provenance(repo),
-        scientific_limitations=LIMITATIONS,
+        scientific_limitations=limitations(repo),
     )
 
 
@@ -757,7 +785,11 @@ def dataset(repo: ArtifactRepository) -> s.DatasetResponse:
     manifest = repo.reports["preprocessing_manifest"]
     counts = manifest["transformation_counts"]
     return s.DatasetResponse(
-        source="Kaggle Solar Power Generation Data; locally prepared artifacts",
+        source=(
+            "Independent synthetic solar demonstration; fictional Aster and Boreal plants"
+            if repo.profile == "demo"
+            else "Kaggle Solar Power Generation Data; locally prepared artifacts"
+        ),
         train_window=s.Window(start="2020-05-15T00:00:00", end_exclusive="2020-06-08T00:00:00"),
         validation_window=s.Window(
             start="2020-06-08T00:00:00", end_exclusive="2020-06-13T00:00:00"
@@ -770,5 +802,5 @@ def dataset(repo: ArtifactRepository) -> s.DatasetResponse:
         plants=sorted(repo.roster),
         native_power_unit_confirmed=False,
         artifact_provenance=provenance(repo, "train_and_validation_metadata"),
-        scientific_limitations=LIMITATIONS,
+        scientific_limitations=limitations(repo),
     )

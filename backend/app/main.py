@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.errors import ApiError
+from app.frontend import FrontendFiles
 from app.repositories.artifacts import ArtifactFailure, ArtifactRepository
 
 
@@ -93,7 +94,9 @@ def create_app(artifact_root=None) -> FastAPI:
         openapi_url="/api/openapi.json",
         lifespan=lifespan,
     )
-    application.state.artifacts = ArtifactRepository(artifact_root or settings.artifact_root)
+    application.state.artifacts = ArtifactRepository(
+        artifact_root or settings.artifact_root, profile=settings.artifact_profile
+    )
 
     @application.middleware("http")
     async def request_ids(request: Request, call_next):
@@ -168,6 +171,8 @@ def create_app(artifact_root=None) -> FastAPI:
     application.add_middleware(BodyLimitMiddleware, limit=settings.max_request_body_bytes)
 
     application.include_router(api_router)
+    if settings.app_env == "production" and settings.frontend_dist is not None:
+        application.mount("/", FrontendFiles(settings.frontend_dist), name="frontend")
     return application
 
 

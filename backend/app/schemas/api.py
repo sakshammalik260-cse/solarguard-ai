@@ -19,6 +19,7 @@ class Provenance(StrictSchema):
         "train", "validation", "interactive_input", "train_and_validation_metadata"
     ]
     model_training_partition: Literal["train"] | None = None
+    edition: Literal["academic", "synthetic_demo"] = "academic"
 
 
 class ReadinessCheck(StrictSchema):

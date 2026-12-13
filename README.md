@@ -9,10 +9,14 @@
 > - **Phase 4**: Completed — `v0.4.0` *(potential underperformance monitoring and financial scenarios)*
 > - **Phase 5**: Completed — `v0.5.0`
 > - **Phase 6**: Completed — `v0.6.0`
-> - **Phase 7**: Implementation in review — `v0.7.0` proposed, not published
+> - **Phase 7**: Completed — `v0.7.0`
+> - **Phase 8**: Scientific protocol freeze and quality assurance in progress; reserved test evaluation awaiting separate approval
+> - **Phase 9**: Independent public synthetic demo implemented locally; Render Docker deployment awaits owner publication and cloud verification
 >
 > **Roadmap**: [docs/ROADMAP.md](docs/ROADMAP.md)  
 > **Repository**: https://github.com/sakshammalik260-cse/solarguard-ai
+
+The [deployment guide](docs/DEPLOYMENT.md) describes two editions: a public demonstration built from independently generated fictional solar records and models, and a protected academic edition for local use. The demo serves all nine pages and 24 API routes with a persistent synthetic-data banner. Academic Kaggle records, production models, scientific reports and owner approval records are excluded from the public Docker context. Local Python and frontend checks passed; Docker and Render remain unverified because Docker is unavailable here and no service has been created. The academic held-out evaluation remains pending owner approval.
 
 ---
 
@@ -192,11 +196,15 @@ At the Phase 5 milestone, the backend version was `0.5.0`. Historical provenance
 
 The published React application contains nine responsive routes: Command Center, Plant Explorer, Inverter Explorer, Performance Monitor, Prediction Lab, What-If Simulator, Financial Analytics, Mathematics Lab and Dataset Explorer. Historical views use actual API responses and snapshot provenance. The OLS playground uses labeled illustrative points. Financial output defaults to native-only. See [docs/FRONTEND.md](docs/FRONTEND.md), [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), and [docs/FRONTEND_API_INTEGRATION.md](docs/FRONTEND_API_INTEGRATION.md).
 
-## Phase 7 Integration (implementation awaiting review)
+## Phase 7 Integration (`v0.7.0`)
 
-Six bounded read-only API contracts and linked scientific charts now expose historical actual-versus-predicted power, monitoring observations, real regression samples, residuals, calibration summaries and expected-grid availability. The backend implementation version is `0.7.0`; model and monitoring policy versions remain unchanged. See [docs/INTEGRATION.md](docs/INTEGRATION.md) and [docs/SCIENTIFIC_VISUALIZATIONS.md](docs/SCIENTIFIC_VISUALIZATIONS.md). This phase has not been committed, tagged or published.
+Six bounded read-only API contracts and linked scientific charts expose historical actual-versus-predicted power, monitoring observations, real regression samples, residuals, calibration summaries and expected-grid availability. The backend implementation version is `0.7.0`; model and monitoring policy versions remain unchanged. See [docs/INTEGRATION.md](docs/INTEGRATION.md) and [docs/SCIENTIFIC_VISUALIZATIONS.md](docs/SCIENTIFIC_VISUALIZATIONS.md).
 
 Closure checks include frontend typechecking, ESLint, Vitest, OpenAPI contract validation, a production build, Ruff, Pytest with trusted local artifacts, and matching SHA-256 fingerprints for four raw datasets, six processed datasets, twelve model artifacts and fourteen Phase 4 reports. The remaining Phase 7 visual and accessibility checks are listed in [docs/INTEGRATION.md](docs/INTEGRATION.md); no new screenshots or complete browser workflow results are claimed.
+
+## Phase 8 Preparation (awaiting reserved-test approval)
+
+The [scientific protocol](docs/SCIENTIFIC_PROTOCOL.md) freezes the published models, coefficients, calibration thresholds, evaluation populations and reporting decisions before any held-out **model or monitoring evaluation**. A pre-existing real-data preprocessing integration test was run during Phase 8 preparation and parsed raw rows from the reserved calendar period; this violates the requested no-parsing gate and is disclosed in the protocol. The guarded [runner](scripts/run_phase8_validation.py) verifies hashes by default and reproduces published validation metrics without opening `test.csv`. Its reserved-test mode has not been executed and requires separate owner approval. See [docs/VALIDATION.md](docs/VALIDATION.md) and [docs/QUALITY_ASSURANCE.md](docs/QUALITY_ASSURANCE.md). Phase 8 has not been committed, tagged or published.
 
 ## Dataset Provenance & Documentation
 
@@ -214,6 +222,9 @@ The project uses the Kaggle *Solar Power Generation Data* dataset placed unmodif
 - [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md): HTTP contracts, examples, error codes, and limitations.
 - [docs/FRONTEND.md](docs/FRONTEND.md): Phase 6 navigation, architecture, commands, and known limits.
 - [docs/INTEGRATION.md](docs/INTEGRATION.md): Phase 7 API, UI and verification workflow.
+- [docs/SCIENTIFIC_PROTOCOL.md](docs/SCIENTIFIC_PROTOCOL.md): Frozen pre-evaluation methodology, fingerprints and prior-access disclosure.
+- [docs/VALIDATION.md](docs/VALIDATION.md): Guarded Phase 8 evaluation procedure and report contracts.
+- [docs/QUALITY_ASSURANCE.md](docs/QUALITY_ASSURANCE.md): Test matrix and remaining browser acceptance.
 - [docs/SCIENTIFIC_VISUALIZATIONS.md](docs/SCIENTIFIC_VISUALIZATIONS.md): Sampling, chart populations and interpretation.
 - [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md): Industrial visual tokens, components, charts, and accessibility.
 - [docs/FRONTEND_API_INTEGRATION.md](docs/FRONTEND_API_INTEGRATION.md): Frontend request contracts and provenance handling.

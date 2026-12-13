@@ -1,5 +1,5 @@
 export type Partition = 'train' | 'validation' | 'interactive_input' | 'train_and_validation_metadata'
-export interface Provenance { snapshot_id: string; model_version: string; policy_version: string; analysis_partition: Partition; model_training_partition: 'train' | null }
+export interface Provenance { snapshot_id: string; model_version: string; policy_version: string; analysis_partition: Partition; model_training_partition: 'train' | null; edition: 'academic' | 'synthetic_demo' }
 export interface WithProvenance { artifact_provenance: Provenance }
 export interface Window { start: string; end_exclusive: string }
 export interface Health { status: string; service: string; version: string; timestamp_utc: string }

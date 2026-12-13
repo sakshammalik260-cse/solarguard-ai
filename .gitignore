@@ -39,6 +39,15 @@ models/*
 !models/.gitkeep
 reports/*
 !reports/.gitkeep
+deployment/artifacts/
+deployment/demo_work/
+deployment/demo_artifacts/
+deployment/repro/
+deployment/public_demo/
+deployment/public_demo_repro/
+.mplcache/
+docs/scientific_protocol_v0.8.0.json
+docs/scientific_protocol_v0.8.0.sha256
 
 # Jupyter / Notebooks checkpoints
 .ipynb_checkpoints/

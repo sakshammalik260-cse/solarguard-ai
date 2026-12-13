@@ -1,5 +1,7 @@
 # SolarGuard AI — Phase 3 Validation Evaluation & Selection
 
+The Phase 8 pre-test protocol preserves these population and metric definitions for a future separately authorized reserved-test comparison. See [SCIENTIFIC_PROTOCOL.md](SCIENTIFIC_PROTOCOL.md) and [VALIDATION.md](VALIDATION.md). No test-derived performance is available in the preparation stage.
+
 ## 1. Validation Methodology & Metrics
 
 All 12 serialized models were evaluated strictly on `data/processed/validation.csv` (`21,120` total rows = `10,560` Plant 1 + `10,560` Plant 2; `2020-06-08` to `2020-06-12`) across four fixed populations plus a separately labeled conditional active-generation population:

@@ -74,8 +74,8 @@ def monitoring_observations(
                     pd.notna(row[f"{name}_event_id"]) for name in SIGNALS
                 ),
                 monitoring_status=str(row["status"]),
-                observed_model_id=row["observed_model_id"],
-                reference_model_id=row["reference_model_id"],
+                observed_model_id=repo.external_model_id(row["observed_model_id"]),
+                reference_model_id=repo.external_model_id(row["reference_model_id"]),
             )
         )
     return s.ObservationList(
@@ -185,6 +185,7 @@ def model_observations(
     a.page(limit, 0)
     if partition not in ("train", "validation"):
         raise ApiError(422, "INVALID_PARTITION", "Use train or validation; test is reserved")
+    model_id = repo.internal_model_id(model_id)
     entry = repo.registry["models"].get(model_id)
     if entry is None:
         raise ApiError(404, "UNKNOWN_MODEL", "Unknown model")
@@ -221,7 +222,7 @@ def model_observations(
             )
         )
     return s.ModelObservationSample(
-        model_id=model_id,
+        model_id=repo.external_model_id(model_id),
         plant_id=int(entry["plant_id"]),
         source_partition=partition,
         evaluation_partition="validation" if partition == "validation" else None,
@@ -322,7 +323,7 @@ def calibration(repo: ArtifactRepository, pid: int | None) -> s.CalibrationExplo
     return s.CalibrationExplorer(
         source_partition="train",
         sensitivity_partition="validation",
-        policy_version="0.4.0-provisional",
+        policy_version=repo.external_policy_version("0.4.0-provisional"),
         thresholds=[
             s.CalibrationThreshold.model_validate(item)
             for item in report["thresholds"]

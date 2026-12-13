@@ -1,4 +1,4 @@
-# Phase 7 integration (implementation awaiting review)
+# Phase 7 integration (`v0.7.0` published)
 
 The published nine-page React shell remains intact. Six bounded read-only routes under `/api/v1` add scientific views from validated Phase 2–4 artifacts. `backend/app/services/diagnostics.py` holds the projection logic, `backend/app/schemas/api.py` defines strict Pydantic responses, and `frontend/src/components/diagnostics.tsx` owns shared charts. The existing `ArtifactRepository` checks hashes and snapshot identity before serving data. No route accepts an artifact path, model upload, training request, or test partition.
 
@@ -33,7 +33,7 @@ Use a browser session focused on the local Vite application with the FastAPI ser
 - Check calibration provenance and Plant 2 zero-output explanation; paginate availability and distinguish recorded zero from missing statuses.
 - Run Financial Analytics in native-only mode, then with explicit conversion and tariff. Change the window and confirm the result follows it without stale money values.
 - Navigate by keyboard; check visible focus, drawer and event-detail controls, form labels, Escape behavior and chart summaries with assistive technology where available.
-- Check backend unavailable/retry and missing-artifact readiness states. Save actual screenshots under `reports/phase7/screenshots/` and record defects before publication.
+- Check backend unavailable/retry and missing-artifact readiness states. Save actual screenshots under `reports/phase7/screenshots/` and record defects before final visual acceptance.
 
 ### Local latency observations
 

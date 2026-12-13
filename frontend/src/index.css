@@ -16,3 +16,6 @@
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
 
 .availability-strip { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:4px; margin:16px 0; } .availability-strip span { min-height:19px; border-radius:3px; background:#334155; } .availability-strip .present { background:#22C55E; } .availability-strip .zero { background:#FFB020; } .availability-strip .missing { background:#EF4444; }
+/* The public edition is visibly distinct across every route and viewport. */
+.app-shell.demo-edition { padding-top: 42px; }
+.public-demo-banner { position: fixed; inset: 0 0 auto 0; z-index: 2000; min-height: 42px; display: flex; align-items: center; justify-content: center; padding: 6px 12px; background: #7a270b; color: #fff; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-align: center; }

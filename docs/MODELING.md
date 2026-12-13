@@ -1,5 +1,7 @@
 # SolarGuard AI — Phase 3 Linear Regression Modeling
 
+Phase 8 preparation freezes all twelve serialized predictors and their ordered features, coefficients, objectives, policies and fingerprints in [SCIENTIFIC_PROTOCOL.md](SCIENTIFIC_PROTOCOL.md). Published validation selection of M1/M3 and reference choices R1/R3 remain fixed; no held-out result may replace a production model without an independent future protocol.
+
 ## 1. Modeling Objective & Scope
 
 Phase 3 develops reproducible Ordinary Least Squares (OLS) Linear Regression models to predict individual inverter-level `AC_POWER` (in dataset-native power units) from plant-level contemporaneous weather measurements, using **only** `data/processed/train.csv` for fitting and `data/processed/validation.csv` for comparison and selection.

@@ -9,6 +9,7 @@ from typing import Any
 
 import pandas as pd
 
+from app.repositories.deployment_profile import MANIFEST_NAME, PROCESSED_FILES, runtime_paths
 from ml.inference.predictor import SolarPowerPredictor
 from ml.monitoring.config import MODEL_IDS, MonitoringPolicy
 
@@ -81,8 +82,11 @@ class ArtifactRepository:
         "inverters": [],
     }
 
-    def __init__(self, root: Path, cache_limit: int = 6) -> None:
+    def __init__(self, root: Path, cache_limit: int = 6, profile: str = "local") -> None:
+        if profile not in ("local", "deployment", "demo"):
+            raise ValueError("Unknown artifact profile")
         self.root = root.resolve()
+        self.profile = profile
         self.cache_limit = cache_limit
         self.lock = threading.RLock()
         self.tables: OrderedDict[str, pd.DataFrame] = OrderedDict()
@@ -160,7 +164,10 @@ class ArtifactRepository:
                     or processed != monitoring["processed_dataset_sha256"]
                 ):
                     raise ArtifactFailure("Dataset fingerprints disagree across phases")
-                for name, digest in processed.items():
+                included = processed if self.profile == "local" else {
+                    name: processed[name] for name in PROCESSED_FILES
+                }
+                for name, digest in included.items():
                     self._require_hash(f"data/processed/{name}", digest)
                 if (
                     training.get("model_version") != "0.3.0"
@@ -196,6 +203,39 @@ class ArtifactRepository:
                     raise ArtifactFailure("Monitoring report manifest is incomplete")
                 for name, digest in monitoring["generated_file_sha256"].items():
                     self._require_hash(f"reports/phase4/{name}", digest)
+                if self.profile in ("deployment", "demo"):
+                    bundle = self._json(MANIFEST_NAME)
+                    required = runtime_paths(registry, monitoring)
+                    profile_name = (
+                        "public-synthetic-demo"
+                        if self.profile == "demo"
+                        else "deployment-validation-only"
+                    )
+                    source_commit = (
+                        "synthetic-generator-v1"
+                        if self.profile == "demo"
+                        else "ee38afa18052ca3df89af57ffb3a801ca8e6650c"
+                    )
+                    if (
+                        bundle.get("profile") != profile_name
+                        or bundle.get("source_commit") != source_commit
+                        or set(bundle.get("file_sha256", {})) != set(required)
+                        or (self.profile == "demo" and bundle.get("synthetic") is not True)
+                    ):
+                        raise ArtifactFailure("Deployment manifest inventory is invalid")
+                    for relative, digest in bundle["file_sha256"].items():
+                        self._require_hash(relative, digest)
+                    forbidden = (
+                        "test.csv",
+                        "solar_merged_all.csv",
+                        "plant_1_merged.csv",
+                        "plant_2_merged.csv",
+                    )
+                    for name in forbidden:
+                        if (self.root / "data/processed" / name).exists():
+                            raise ArtifactFailure("Reserved or merged data in deployment bundle")
+                    if (self.root / "data/raw").exists():
+                        raise ArtifactFailure("Raw data in deployment bundle")
                 for model_id, entry in registry["models"].items():
                     if (
                         entry.get("model_id") != model_id
@@ -292,8 +332,9 @@ class ArtifactRepository:
                     int(pid): sorted(group["INVERTER_ID"].tolist())
                     for pid, group in roster_frame.groupby("PLANT_ID")
                 }
+                required_inverters = 4 if self.profile == "demo" else 22
                 if set(self.roster) != set(MODEL_IDS) or any(
-                    len(items) != 22 for items in self.roster.values()
+                    len(items) != required_inverters for items in self.roster.values()
                 ):
                     raise ArtifactFailure("Inverter roster is invalid")
                 self.registry = registry
@@ -340,6 +381,24 @@ class ArtifactRepository:
                 self.predictors.popitem(last=False)
             return predictor
 
+    def external_model_id(self, model_id: str) -> str:
+        """Give synthetic models a distinct API-facing identifier."""
+        return f"DEMO_{model_id}" if self.profile == "demo" else model_id
+
+    def external_model_version(self, version: str) -> str:
+        """Separate demo fit identity from the academic pipeline version."""
+        return f"demo-{version}" if self.profile == "demo" else version
+
+    def external_policy_version(self, version: str) -> str:
+        return f"demo-{version}" if self.profile == "demo" else version
+
+    def internal_model_id(self, model_id: str) -> str:
+        if self.profile == "demo":
+            if not model_id.startswith("DEMO_"):
+                return ""
+            return model_id.removeprefix("DEMO_")
+        return model_id
+
     def table(self, kind: str) -> pd.DataFrame:
         self.require_ready()
         with self.lock:
@@ -357,8 +416,12 @@ class ArtifactRepository:
 
     def provenance(self, analysis_partition: str = "validation") -> dict[str, str]:
         return {
-            "snapshot_id": self.snapshot_id or "unavailable",
-            "model_version": "0.3.0",
-            "policy_version": "0.4.0-provisional",
+            "snapshot_id": (
+                f"demo-{self.snapshot_id}" if self.profile == "demo" and self.snapshot_id
+                else self.snapshot_id or "unavailable"
+            ),
+            "model_version": self.external_model_version("0.3.0"),
+            "policy_version": self.external_policy_version("0.4.0-provisional"),
             "analysis_partition": analysis_partition,
+            "edition": "synthetic_demo" if self.profile == "demo" else "academic",
         }
