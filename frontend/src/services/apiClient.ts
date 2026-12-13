@@ -1,15 +1,8 @@
-export class ApiError extends Error {
-  readonly status: number
-  readonly code: string
-  readonly requestId?: string
-  constructor(message: string, status: number, code = 'NETWORK_ERROR', requestId?: string) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-    this.code = code
-    this.requestId = requestId
-  }
-}
+import { ApiError } from './errors'
+import { STATIC_DEMO } from './staticData'
+import { staticRequest } from './staticApi'
+
+export { ApiError }
 
 const base = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/+$/, '')
 const ROOT = `${base}/api/v1`
@@ -21,6 +14,7 @@ export function query(params: Record<string, string | number | undefined | null>
 }
 
 export async function apiRequest<T>(path: string, options: { method?: 'GET' | 'POST'; body?: unknown; signal?: AbortSignal; timeoutMs?: number } = {}): Promise<T> {
+  if (STATIC_DEMO) return staticRequest<T>(path, options)
   const controller = new AbortController()
   const onAbort = () => controller.abort()
   options.signal?.addEventListener('abort', onAbort, { once: true })

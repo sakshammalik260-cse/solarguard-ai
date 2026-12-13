@@ -1,0 +1,46 @@
+[build]
+base = "frontend"
+command = "npm ci && npm run build:static"
+publish = "dist"
+
+[build.environment]
+NODE_VERSION = "22"
+VITE_STATIC_DEMO = "1"
+VITE_PUBLIC_DEMO = "1"
+
+# Static assets under /demo-static and /assets are served directly when present.
+# If missing, return 404 instead of falling through to the SPA HTML fallback.
+[[redirects]]
+from = "/demo-static/*"
+to = "/404.html"
+status = 404
+
+[[redirects]]
+from = "/*.json"
+to = "/404.html"
+status = 404
+
+[[redirects]]
+from = "/assets/*"
+to = "/404.html"
+status = 404
+
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200
+
+[[headers]]
+for = "/assets/*"
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+for = "/demo-static/*"
+[headers.values]
+Cache-Control = "public, max-age=3600"
+
+[[headers]]
+for = "/index.html"
+[headers.values]
+Cache-Control = "public, max-age=0, must-revalidate"

@@ -11,12 +11,12 @@
 > - **Phase 6**: Completed — `v0.6.0`
 > - **Phase 7**: Completed — `v0.7.0`
 > - **Phase 8**: Scientific protocol freeze and quality assurance in progress; reserved test evaluation awaiting separate approval
-> - **Phase 9**: Independent public synthetic demo implemented locally; Render Docker deployment awaits owner publication and cloud verification
+> - **Phase 9**: Independent public synthetic demo prepared for static Netlify deployment; owner publication and browser acceptance pending
 >
 > **Roadmap**: [docs/ROADMAP.md](docs/ROADMAP.md)  
 > **Repository**: https://github.com/sakshammalik260-cse/solarguard-ai
 
-The [deployment guide](docs/DEPLOYMENT.md) describes two editions: a public demonstration built from independently generated fictional solar records and models, and a protected academic edition for local use. The demo serves all nine pages and 24 API routes with a persistent synthetic-data banner. Academic Kaggle records, production models, scientific reports and owner approval records are excluded from the public Docker context. Local Python and frontend checks passed; Docker and Render remain unverified because Docker is unavailable here and no service has been created. The academic held-out evaluation remains pending owner approval.
+The [deployment guide](docs/DEPLOYMENT.md) describes two editions: a static public demonstration built from independently generated fictional solar records and models, and a protected academic edition with the local Python backend. The public build serves all nine pages through a browser-side adapter for 24 existing API contracts, with a persistent **PUBLIC DEMO — SYNTHETIC DATA** banner. The Netlify build publishes only compiled frontend files and synthetic JSON assets; academic Kaggle records, production models, scientific reports and owner approval records remain local. The academic held-out evaluation remains pending owner approval. Netlify publication and visual browser acceptance are still pending.
 
 ---
 

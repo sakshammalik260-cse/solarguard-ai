@@ -12,7 +12,7 @@
 | **Phase 6** | Solar Intelligence Command Center UI, charts, what-if simulator, math explainer | **Completed — `v0.6.0`** |
 | **Phase 7** | End-to-end frontend, backend, and ML integration | **Completed — `v0.7.0`** |
 | **Phase 8** | Comprehensive testing, edge-case hardening, scientific validation | **Protocol prepared; held-out evaluation awaits owner approval file** |
-| **Phase 9** | Artifact-isolated Docker and deployment preparation | **Public synthetic demo implemented locally; Docker and Render deployment unverified** |
+| **Phase 9** | Independent synthetic public demo and static deployment preparation | **Netlify static candidate implemented locally; owner publication and browser acceptance pending** |
 
 ---
 
@@ -84,4 +84,4 @@ The pre-evaluation protocol freezes all twelve production models, the provisiona
 
 The separate public edition generates fictional Aster/Boreal weather and inverter readings with fixed seed `26013`, then fits and evaluates its own regression models and calibrates its own provisional monitoring reports. Its 37-file runtime bundle is isolated from the protected academic data and carries a synthetic provenance manifest. All nine pages and 24 API contracts remain available. The API uses `DEMO_` model identifiers, `demo-` versions and snapshot IDs, fictional plant labels, and `edition: synthetic_demo`. The frontend displays a persistent synthetic-data banner. Financial calculations remain native-only without explicit conversions and tariffs. Two local builds reproduced all 37 runtime file hashes. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
-The root Dockerfile defaults to the public demo stage for direct GitHub-to-Render builds. A separate `runtime` target supports local-only academic mounting. Docker is unavailable locally; no image size, Linux container memory, Render build, HTTPS service or browser acceptance result is claimed. The owner will publish the release candidate manually after review. The Phase 8 academic held-out evaluation is still pending owner authorization and has not been run.
+The public candidate now exports an allowlisted, synthetic-only train/validation projection to eight compact JSON assets. A TypeScript adapter implements the 24 frontend API contracts in the browser, including fitted linear regression prediction, interval-aware monitoring and hypothetical financial scenarios. The static Netlify build needs no Python service or Docker and retains all nine pages. The academic FastAPI application and protected artifacts remain available locally. Browser visual acceptance and Netlify HTTPS deployment have not been observed; the owner will publish only after review. The Phase 8 academic held-out evaluation is still pending owner authorization and has not been run. See [DEPLOYMENT.md](DEPLOYMENT.md).
